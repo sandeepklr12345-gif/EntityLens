@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react'
+import type { SearchResponse } from '../search/contracts.ts'
+import type { DifferenceField, Differences } from '../search/distinguish.ts'
+import type { MatchReason } from '../search/ranking.ts'
+
+const date = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+})
+const capital = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+export const perPage = 10
+
+type Listings = Extract<SearchResponse, { kind: 'matches' | 'browse' }>
+
+function explain(reason: MatchReason): string {
+  if (reason.source === 'cin') return reason.kind === 'exact' ? 'Exact CIN' : 'Partial CIN'
+  const field = reason.source === 'oldName' ? 'former name' : 'current name'
+  switch (reason.kind) {
+    case 'exact': return `Exact ${field}`
+    case 'normalized': return `Equivalent ${field}`
+    case 'words': return `Words in ${field}`
+    case 'prefix': return `Word prefix in ${field}`
+    case 'fragment': return `Partial ${field}`
+    case 'spelling': return `Close spelling of ${field}`
+  }
+}
+
+const labels = {
+  state: 'state', status: 'status', incorporated: 'incorporation date', cin: 'CIN',
+}
+const plurals = {
+  state: 'states', status: 'statuses', incorporated: 'incorporation dates', cin: 'CINs',
+}
+const list = new Intl.ListFormat('en', { type: 'conjunction' })
+
+function DifferenceGuide({ differences }: { differences: Differences }) {
+  if (!differences.size) return null
+  const present = new Set([...differences.values()].flat())
+  const fields = (Object.keys(labels) as DifferenceField[]).filter(f => present.has(f))
+  return <div className="guide" role="status">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 4H4v16h5m6-16h5v16h-5M12 2v20" />
+    </svg>
+    <span><b>{differences.size} companies have matching names.</b>{' '}
+      Compare the highlighted {list.format(fields.map(f => plurals[f]))}.</span>
+  </div>
+}
+
+function difference(fields: readonly DifferenceField[], field: DifferenceField, value: ReactNode) {
+  return fields.includes(field)
+    ? <mark><span className="sr-only">Distinguishing {labels[field]} </span>{value}</mark>
+    : value
+}
+
+export function Results({ result, start }: { result: Listings; start: number }) {
+  const matches = result.kind === 'matches' ? result : undefined
+  return <>
+    {matches && <DifferenceGuide differences={matches.differences} />}
+    <table aria-label="Companies">
+      <thead><tr><th>Company / CIN</th><th>State</th><th>Status</th><th>Incorporated</th><th>Paid-up capital</th></tr></thead>
+      <tbody>{result.companies.slice(start, start + perPage).map(c => {
+        const reason = matches?.reasons.get(c.cin)
+        const fields = matches?.differences.get(c.cin) ?? []
+        return <tr key={c.cin}>
+          <th scope="row">
+            <strong>{c.name}</strong>
+            {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly {c.oldName}</span>}
+            <code>{difference(fields, 'cin', c.cin)}</code>
+            {reason && <span className="reason">{explain(reason)}</span>}
+          </th>
+          <td>{difference(fields, 'state', c.state)}</td>
+          <td>{difference(fields, 'status', <span className="badge" data-status={c.status}>{c.status}</span>)}</td>
+          <td data-label="Incorporated">{difference(fields, 'incorporated', date.format(new Date(c.incorporated)))}</td>
+          <td data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
+        </tr>
+      })}</tbody>
+    </table>
+  </>
+}

@@ -114,3 +114,16 @@ footer { font-size: 13px; color: var(--muted); padding-block: 25px }
 .suggestions button { flex-direction: column; gap: 2px; max-width: 100% }
 .suggestions code { color: inherit; overflow-wrap: anywhere }
 .suggestions button:focus-visible { outline-offset: 3px }
+
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+.guide { display: flex; align-items: center; gap: 12px; padding: 13px 17px; margin-bottom: 16px;
+  background: #fff9e9; border: 1px solid #eedfb8; border-radius: var(--radius); color: #684a09; font-size: 14px }
+.guide svg { flex: none }
+.guide b { font-weight: 600 }
+mark { display: inline-block; background: #fff1be; color: #543a03; font-weight: 600;
+  border-radius: 4px; padding: 2px 5px; margin-inline: -5px; box-shadow: inset 0 -2px #dfad40 }
+.reason { display: block; color: var(--accent); font-weight: 500; margin-top: 7px; font-size: 12px }
+.former[data-match="true"] { color: var(--accent); font-weight: 500 }
+@media (max-width: 620px) {
+  .guide { font-size: 13px; padding: 12px; align-items: flex-start; gap: 8px }
+}

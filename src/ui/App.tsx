@@ -1,8 +1,9 @@
-import { Component, useRef, useState, type ReactNode } from 'react'
+import { Component, useMemo, useRef, useState, type ReactNode } from 'react'
 import csv from '../../data/companies.csv?raw'
-import { parseCompanies, statuses, type Company, type Status } from '../data/companies.ts'
+import { parseCompanies, statuses, type Status } from '../data/companies.ts'
 import { createDirectory } from '../search/directory.ts'
 import mark from './mark.svg'
+import { Results, perPage } from './Results.tsx'
 import { Skyline } from './Skyline.tsx'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }> {
@@ -33,29 +34,6 @@ function Icon({ name }: { name: keyof typeof paths }) {
   </svg>
 }
 
-const date = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-})
-const capital = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
-const perPage = 10
-
-function Results({ companies }: { companies: readonly Company[] }) {
-  return <table aria-label="Companies">
-    <thead><tr><th>Company / CIN</th><th>State</th><th>Status</th><th>Incorporated</th><th>Paid-up capital</th></tr></thead>
-    <tbody>{companies.map(c => <tr key={c.cin}>
-      <th scope="row">
-        <strong>{c.name}</strong>
-        {c.oldName && <span className="former">Formerly {c.oldName}</span>}
-        <code>{c.cin}</code>
-      </th>
-      <td>{c.state}</td>
-      <td><span className="badge" data-status={c.status}>{c.status}</span></td>
-      <td data-label="Incorporated">{date.format(new Date(c.incorporated))}</td>
-      <td data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
-    </tr>)}</tbody>
-  </table>
-}
-
 export function App() {
   const [directory] = useState(() => createDirectory(parseCompanies(csv)))
   const [query, setQuery] = useState('')
@@ -64,7 +42,8 @@ export function App() {
   const [page, setPage] = useState(0)
   const about = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
-  const result = directory.search({ query, state, status: status || undefined })
+  const result = useMemo(() => directory.search({ query, state, status: status || undefined }),
+    [directory, query, state, status])
   const hits = 'companies' in result ? result.companies : []
   const start = page * perPage
   const end = Math.min(start + perPage, hits.length)
@@ -156,7 +135,7 @@ export function App() {
               <p>Check the spelling, try a shorter name or enter the CIN.</p>
               <button onClick={clearQuery}>Clear search</button>
             </>}
-          </div> : <Results companies={hits.slice(start, end)} />}
+          </div> : <Results result={result} start={start} />}
       </section>
     </main>
     <footer className="wrap">EntityLens · Fictional company records for demonstration</footer>
