@@ -110,3 +110,7 @@ footer { font-size: 13px; color: var(--muted); padding-block: 25px }
   td:nth-child(3) { justify-self: start }
   td:last-child { text-align: left }
 }
+
+.suggestions button { flex-direction: column; gap: 2px; max-width: 100% }
+.suggestions code { color: inherit; overflow-wrap: anywhere }
+.suggestions button:focus-visible { outline-offset: 3px }

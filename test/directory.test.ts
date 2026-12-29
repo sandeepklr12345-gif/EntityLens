@@ -38,3 +38,24 @@ test('a replacement search engine controls order without depending on React', ()
   assert.ok(response.kind === 'matches')
   assert.deepEqual(response.companies, [companies[1], companies[0]])
 })
+
+test('misspellings work through the directory with both filters applied', () => {
+  const result = directory.search({ query: 'Manthan Logistcs Pvt Ltd', state: 'Telangana', status: 'Active' })
+  assert.ok(result.kind === 'matches')
+  assert.deepEqual(result.companies.map(c => c.cin).sort(), ['U16488TG1997PTC100685', 'U98736TG2000PTC157129'])
+  const former = directory.search({ query: 'Harbourly Electrcals Private Limited' })
+  assert.ok(former.kind === 'matches')
+  assert.ok(former.companies.some(c => c.cin === 'U16488TG1997PTC100685'))
+})
+
+test('a near CIN requires user selection and respects active filters', () => {
+  const query = 'U26441RJ1988PLC100138'
+  const result = directory.search({ query })
+  assert.ok(result.kind === 'suggestions')
+  assert.equal(result.suggestions[0].cin, 'U26441RJ1988PLC100137')
+  assert.equal(directory.search({ query, state: 'Kerala' }).kind, 'empty')
+  assert.equal(directory.search({ query, status: 'Strike Off' }).kind, 'empty')
+  const selected = directory.search({ query: result.suggestions[0].cin })
+  assert.ok(selected.kind === 'matches')
+  assert.deepEqual(selected.companies, [companies[1]])
+})

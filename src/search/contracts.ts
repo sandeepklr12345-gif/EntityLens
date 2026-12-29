@@ -6,6 +6,7 @@ export const maxQueryLength = 128
 
 export type SearchResponse =
   | { kind: 'invalid'; message: string }
+  | { kind: 'suggestions'; suggestions: readonly Company[] }
   | { kind: 'empty'; hiddenByFilters: number }
   | { kind: 'browse' | 'matches'; companies: readonly Company[] }
 

@@ -133,6 +133,20 @@ export function App() {
           </nav>}
         </div>
         {result.kind === 'invalid' ? <div className="notice" id="hint" role="alert">{result.message}</div>
+          : result.kind === 'suggestions' ? <div className="notice suggestions">
+            <h2 role="status">No exact CIN match</h2>
+            <p>Check the number before selecting a similar CIN.</p>
+            {result.suggestions.map(company =>
+              <button key={company.cin} onClick={() => {
+                setQuery(company.cin)
+                setPage(0)
+                field.current?.focus()
+              }}>
+                <strong>{company.name}</strong>
+                <code>{company.cin}</code>
+              </button>
+            )}
+          </div>
           : result.kind === 'empty' ? <div role="status" className="notice">
             {result.hiddenByFilters ? <>
               <h2>No matches with these filters</h2>
