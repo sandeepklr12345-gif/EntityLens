@@ -14,18 +14,22 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node --test browser/*.test.ts",
+    "verify": "npm run check && npm run test:browser"
   },
   "dependencies": {
+    "@fontsource/geist": "5.3.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@fontsource/geist": "5.3.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "24.19.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "axe-core": "4.11.4",
+    "playwright-core": "1.66.0-alpha-2026-11-18",
     "typescript": "6.0.3",
     "vite": "8.4.1"
   }
