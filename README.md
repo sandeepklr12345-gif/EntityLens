@@ -29,8 +29,18 @@ Open the URL printed by Vite. To preview a production build, run `npm run build`
 - **Literal names first.** [The retriever](src/search/retrieve.ts) checks current and historical spellings separately. For example, `Lotusfield Healthcare Pvt Ltd` is a former name on two records, while `Lotusfield Healthcare Private Limited` is the registered name of a third company. An exact spelling takes precedence.
 - **Names with variations.** With no literal hit, the engine expands whole-word legal abbreviations, handles punctuation and splits known pairs of joined words. Try `Manthan Logistcs Pvt Ltd` or `manthanlogistics`. A full legal name favors matching terms in the supplied positions so an extra “India” does not merge distinct names.
 - **Typo tolerance.** [Word prefixes and trigrams](src/search/vocabulary.ts) narrow the vocabulary. Short words can lose all their trigrams after one edit, so a fallback checks words of similar length. [Bounded edit distance](src/search/distance.ts) allows one edit at four to eight characters and two at nine or more, capped at two across a name. Adjacent swaps count as one. Shorter queries rely on literal fragments or prefixes.
-- **Identity.** Every query term must match within the same current or historical name. Results favor fewer edits and current names on ties. Each CIN appears once, even when both names match.
+- **Identity.** Every query term must match within the same current or historical name. Each CIN appears once, with the strongest explanation if both names match.
 - **Company numbers.** A complete CIN uses exact lookup. Fragments use substring matching. For a near-complete number with no hit, the page offers one-edit alternatives within the selected filters. Try `U26441RJ1988PLC100138`. The input changes only after you select a suggestion.
+
+## Why a result appears
+
+[Ranking](src/search/ranking.ts) uses the same evidence as the line beneath each CIN. Exact spelling comes first, followed by normalized names, complete words, word prefixes, inner fragments and close spellings. For example, `Manthan Logistcs Pvt Ltd` produces a spelling match. `Harbourly Electricals Private Limited` finds a current name and a former name, in that order.
+
+Within each category, the engine prefers fewer edits, then current names and fewer extra words. The registered name and CIN settle remaining ties consistently. Status and paid-up capital never boost relevance.
+
+[Distinguishing fields](src/search/distinguish.ts) are calculated after filters and before pagination. Within each shared registered name, the page highlights state when it varies. For any remaining ties, it checks status, incorporation date and finally CIN. With **Telangana** and **Active** selected for Manthan Logistics Private Limited, only the two incorporation dates need highlighting.
+
+When both filters hide every result, the page counts how many matches a single change would recover. Try **Maharashtra** and **Active** for the same search. Clearing the state reveals four active records. Clearing the status reveals one record in Maharashtra.
 
 ## Run the checks
 
@@ -55,7 +65,7 @@ npm run benchmark
 | Manthan Logistics Private Limited | Telangana · Active | 23 Oct 1997 | U16488TG1997PTC100685 |
 | Manthan Logistics Private Limited | Telangana · Active | 5 Dec 2000 | U98736TG2000PTC157129 |
 
-Keep the company number as the identity. Each index maps a key to a list of records. Current and former names have separate indexes so a later ranking step can explain each match.
+Keep the company number as the identity. Each index maps a key to a list of records. The current and former name indexes retain the source of each hit.
 
 | Fields compared | Shared groups | Companies in those groups |
 | --- | ---: | ---: |
@@ -83,4 +93,4 @@ These tests measure regression coverage on fictional records. They do not estima
 - [The importer](src/data/companies.ts) validates the supplied seven-column, unquoted file. A quoted field triggers an explicit error. Use a general CSV parser before accepting other file formats.
 - [The exact lookup benchmark](scripts/benchmark.ts) uses three warm-up batches and reports the median of nine measured batches per field. Each batch queries every distinct nonempty value once. Build time is separate. This measures local equality lookups only.
 - The directory benchmark warms up for ten rounds, then measures 100 repetitions of 23 requests. It reports median, p95 and maximum latency in Node.js, excluding CSV parsing and React rendering. The 23 requests include broad searches, filtered lookups, invalid input and a near-miss CIN.
-- Match explanations and highlighting differences between similar companies are planned. The reference scan stays independent of the indexes for comparison.
+- [Snapshot tests](test/distinguish.test.ts) verify all 29 current/former name overlaps and all 132 shared registered names. Highlights apply to identical registered names within a search. Similar spellings alone do not imply common ownership.
