@@ -13,8 +13,8 @@ export function Skyline() {
         const height = 205 - y
         const side = Math.round(width * 0.5)
         return <g key={x} opacity={y < 100 ? 0.5 : 0.85} transform={`translate(${x} ${y})`}>
-          <path fill="#e4f4ed" d={`M0 0l${width} -12 0 ${height + 12}H0Z`} />
-          <path fill="#c4e5da" d={`M${width} -12l${side} 10v${height + 2}h-${side}Z`} />
+          <path fill="var(--sky-front)" d={`M0 0l${width} -12 0 ${height + 12}H0Z`} />
+          <path fill="var(--sky-side)" d={`M${width} -12l${side} 10v${height + 2}h-${side}Z`} />
           <g transform={`skewY(${-Math.atan(12 / width) * 180 / Math.PI})`}>
             {Array.from({ length: Math.ceil(height / 8) }, (_, i) =>
               <path key={i} strokeWidth={vertical ? 0.7 : 2} d={`M4 ${i * 8 + 6}h${width - 8}`} />)}

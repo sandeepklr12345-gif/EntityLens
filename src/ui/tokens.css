@@ -1,9 +1,17 @@
 :root {
-  --ink: #112e29;
-  --muted: #4d655f;
-  --accent: #006354;
-  --mint: #edf8f3;
-  --line: #dce5e2;
+  --canvas: #f8faf9;
+  --surface: #fff;
+  --ink: #10231d;
+  --muted: #52645e;
+  --accent: #047857;
+  --mint: #ebf8f2;
+  --highlight: #c9f3e1;
+  --line: #dee7e3;
+  --control: #849b91;
+  --sky-front: #e2f4eb;
+  --sky-side: #bde4d4;
+  --sky-line: #409378;
+  --error: #a03e26;
   --font: Geist, system-ui, sans-serif;
   --mono: 'SFMono-Regular', Consolas, monospace;
   --meta: .75rem;

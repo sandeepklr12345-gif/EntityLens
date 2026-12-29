@@ -9,24 +9,24 @@ input[type="checkbox"]:disabled { cursor: default }
 body:has(.tray) { padding-bottom: 96px }
 html:has(.tray) { scroll-padding-bottom: 96px }
 html:has(dialog[open]) { overflow: hidden }
-.tray { position: fixed; inset: auto 0 0; background: var(--ink); color: white; z-index: 2;
+.tray { position: fixed; inset: auto 0 0; background: var(--ink); color: var(--surface); z-index: 2;
   padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px #052f2412 }
 .selection { display: flex; align-items: center; gap: 14px; min-width: 0 }
 .selection strong { flex: none }
-.picked { border: 1px solid #698a82; color: white; padding: 8px 10px; min-width: 0; font-size: var(--small) }
+.picked { border: 1px solid #698a82; color: var(--surface); padding: 8px 10px; min-width: 0; font-size: var(--small) }
 .picked span:first-child { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 220px }
 .picked code { color: inherit; font-weight: 600; margin: 0 }
 .picked span:last-child { font-size: var(--section); line-height: 1 }
-.tray .compare-action { background: #acedd4; color: var(--ink); padding: 11px 22px; font-weight: 600 }
+.tray .compare-action { background: var(--highlight); color: var(--ink); padding: 11px 22px; font-weight: 600 }
 .tray .compare-action:disabled { background: #305049; color: #b3c8c2 }
-.tray button:focus-visible { outline-color: white }
+.tray button:focus-visible { outline-color: var(--surface) }
 dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; padding: 26px; border: 0 }
 .comparison .bar { gap: 8px }
 .comparison .bar button { margin: 0 }
 .comparison .bar .dismiss { font-size: var(--title); line-height: 1; width: 40px; height: 40px;
-  background: #f1f6f4; color: var(--ink); padding: 0 }
+  background: var(--canvas); color: var(--ink); padding: 0 }
 .options { margin-block: 14px 18px; font-size: var(--small) }
-.options .copy { background: white; color: var(--accent); padding: 8px 12px }
+.options .copy { background: var(--surface); color: var(--accent); padding: 8px 12px }
 .options .copy:hover { background: var(--mint) }
 .pair { table-layout: fixed }
 .pair th, .pair td { padding: 14px 15px; vertical-align: top; text-align: left; white-space: normal; overflow-wrap: anywhere }
@@ -34,12 +34,13 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
 .pair thead th:not(:first-child) { color: var(--ink); font-size: var(--body); font-weight: 600 }
 .pair td + td, .pair th + th + th { border-left: 1px solid var(--line) }
 .pair code { color: var(--ink); margin: 0 }
-.pair [data-differs="true"] td { background: #eef9f5; font-weight: 500 }
+.pair [data-differs="true"] td { background: var(--mint); font-weight: 500 }
 .pair [data-differs="true"] th { color: var(--accent); box-shadow: inset 3px 0 var(--accent) }
 @media (min-width: 841px) and (max-width: 1090px) {
   .directory th, .directory td { padding-inline: 9px }
   .directory tbody th { width: auto; overflow-wrap: anywhere }
   .directory td:nth-child(2) { white-space: normal }
+  .directory thead th { white-space: nowrap }
 }
 @media (max-width: 840px) {
   .directory td.choose { grid-column: 1/-1; width: auto; text-align: left; padding: 0; margin-bottom: -7px }

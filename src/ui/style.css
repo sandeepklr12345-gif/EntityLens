@@ -2,7 +2,8 @@
 
 * { box-sizing: border-box }
 body, h1, h2, p { margin: 0 }
-body { font: 400 var(--body)/1.5 var(--font); color: var(--ink); background: white }
+body { font: 400 var(--body)/1.5 var(--font); color: var(--ink); background: var(--canvas) }
+header, table, .notice, dialog, nav button { background: var(--surface) }
 .wrap { width: min(1200px, 100% - 2 * var(--edge)); margin-inline: auto }
 .intro, .controls { display: grid; grid-template-columns: var(--grid); column-gap: var(--gutter) }
 .intro > :is(h1, p) { grid-column: 1 / span 6 }
@@ -21,20 +22,21 @@ header .bar { height: 68px }
 .demo { font-size: var(--meta); font-weight: 500; letter-spacing: normal; color: var(--muted);
   border-left: 1px solid var(--line); padding-left: 12px; margin-left: 2px }
 .about { color: var(--muted); font-size: var(--small) }
-.hero { background: var(--mint); border-block: 1px solid #dcece6 }
+.hero { background: var(--mint); border-block: 1px solid var(--line) }
 .hero-inner { padding-block: 28px }
 .intro { position: relative; isolation: isolate; padding-bottom: 24px }
 .sky { position: absolute; z-index: -1; bottom: 0; right: 0; grid-column: 7 / -1; width: 100%;
-  height: 100%; color: #589a89; pointer-events: none }
+  height: calc(100% + 16px); color: var(--sky-line); pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, black 46%, black 95%, transparent) }
 h1 { font-size: var(--headline); font-weight: 600; letter-spacing: -.045em; line-height: 1.15 }
 .hero p { margin-top: 8px; font-size: var(--body); color: var(--muted) }
-.field { background: white; border: 1px solid #bacfc8; box-shadow: 0 2px 3px #18453409;
+.field { background: var(--surface); border: 1px solid var(--control); box-shadow: 0 2px 3px #18453409;
   border-radius: var(--radius); min-width: 0; height: 56px; position: relative }
 .field svg { position: absolute; left: 16px; pointer-events: none; color: var(--accent) }
 .field svg:last-child:not(:only-child) { right: 13px; left: auto; color: var(--muted) }
 .field input, .field select { width: 100%; height: 100%; outline: none; padding: 0 38px 0 44px; min-width: 0 }
 .field select { appearance: none; font-weight: 500; text-overflow: ellipsis }
-.query { border-color: var(--accent); box-shadow: 0 2px 6px #00635414 }
+.query { border-color: var(--accent); box-shadow: 0 2px 6px #04785718 }
 .query input { padding-right: 4px; font-size: var(--body) }
 .query kbd { font: 500 var(--meta)/1.25 var(--font); color: var(--muted); flex: none;
   margin-right: 15px; border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px }
@@ -44,7 +46,10 @@ h1 { font-size: var(--headline); font-weight: 600; letter-spacing: -.045em; line
 .query > svg { height: 21px; width: 21px }
 .query button { margin-right: 10px; min-width: 34px; height: 34px }
 .query button svg { position: static }
-input::placeholder { color: #627671 }
+.query:has([aria-invalid="true"]) { border-color: var(--error); outline-color: var(--error) }
+input::placeholder { color: var(--muted) }
+.field svg:first-child { color: var(--muted) }
+.query svg:first-child { color: var(--accent) }
 .results .bar { min-height: 76px; flex-wrap: wrap }
 h2 { font-size: var(--section); font-weight: 600; letter-spacing: -.025em; line-height: 1.25 }
 dialog h2 { font-size: var(--title) }
@@ -57,7 +62,7 @@ th, td { padding: 15px 20px; font-weight: 400; font-size: var(--small) }
 thead { background: #f5f8f7; color: var(--muted) }
 thead th { font-weight: 600; font-size: var(--meta); letter-spacing: .015em; padding-block: 13px }
 td, tbody th { border-top: 1px solid var(--line) }
-tbody tr:hover { background: #fbfdfc }
+tbody tr:hover { background: #f2f8f5 }
 tbody th { width: 39% }
 td { white-space: nowrap; font-variant-numeric: tabular-nums }
 strong { font-size: var(--body); line-height: 1.35; font-weight: 600; letter-spacing: -.015em }
@@ -67,19 +72,20 @@ code { font-family: var(--mono); font-variant-numeric: tabular-nums; line-height
 .badge { width: fit-content; padding: 4px 10px; gap: 7px; font-size: var(--meta); font-weight: 500;
   border-radius: 20px; background: #e3f6ed; color: #006143 }
 .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
-[data-status="Strike Off"] { background: #fff0ec; color: #a03e26 }
+[data-status="Strike Off"] { background: #fff0ec; color: var(--error) }
 [data-status="Under Liquidation"] { background: #fff4d9; color: #825000 }
 [data-status="Amalgamated"] { background: #ecedfe; color: #494c99 }
 .notice, dialog { padding: 40px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink) }
 .notice { text-align: center }
+.notice[role="alert"] { color: var(--error) }
 dialog { width: min(90%, 440px) }
 dialog::backdrop { background: #072f2966 }
 .notice p, dialog p { margin-top: 10px; color: var(--muted) }
-.notice button, dialog button { margin: 20px auto 0; background: var(--accent); color: white; padding: 10px 18px }
+.notice button, dialog button { margin: 20px auto 0; background: var(--accent); color: var(--surface); padding: 10px 18px }
 footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
 @media (max-width: 1023px) {
   .intro > :is(h1, p) { grid-column: 1 / span 5 }
-  .sky { grid-column: 6 / -1 }
+  .sky { grid-column: 6 / -1; mask-image: none }
   .controls > .field { grid-column: span 2 }
   .controls > .query { grid-column: span 4 }
   .field select { padding-inline: 36px 28px; font-size: var(--small) }
@@ -97,7 +103,7 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .results .clear { order: 3; width: 100%; justify-content: start; padding: 0 }
   table, tbody, tbody th, td { display: block; border: none; padding: 0; width: auto }
   thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
-  tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 8px;
+  tbody tr { background: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 8px;
     border: 1px solid var(--line); padding: 18px; border-radius: var(--radius); margin-bottom: 12px }
   tbody th { grid-column: 1/-1; width: 100%; overflow-wrap: anywhere }
   td:nth-child(2) { white-space: normal }
@@ -116,7 +122,7 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .sky, .demo { display: none }
   .hero-inner { padding-block: 20px }
   .field:not(.query) svg:first-child { display: none }
-  .field select { padding-inline: 12px 30px }
+  .field select { padding-inline: 10px 26px }
   .field svg:last-child:not(:only-child) { right: 8px }
   nav { font-size: var(--meta); gap: 5px }
   nav span { margin: 0 }
@@ -124,6 +130,7 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .bar { gap: 6px }
   dialog h2 { font-size: var(--section) }
   .badge { padding: 4px 7px }
+  .hero p { text-wrap: balance }
   tbody tr { padding: 16px }
   .notice, dialog { padding: 20px 16px }
 }
@@ -142,11 +149,11 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
 
 .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
 .guide { display: flex; align-items: center; gap: 12px; padding: 13px 17px; margin-bottom: 16px;
-  background: #fff9e9; border: 1px solid #eedfb8; border-radius: var(--radius); color: #684a09; font-size: var(--small) }
-.guide svg { flex: none }
+  background: var(--mint); border: 1px solid #b2dfce; border-radius: var(--radius); color: var(--ink); font-size: var(--small) }
+.guide svg { flex: none; color: var(--accent) }
 .guide b { font-weight: 600 }
-mark { display: inline-block; background: #fff1be; color: #543a03; font-weight: 600;
-  border-radius: 4px; padding: 2px 5px; margin-inline: -5px; box-shadow: inset 0 -2px #dfad40 }
+mark { display: inline-block; background: var(--highlight); color: var(--ink); font-weight: 600;
+  border-radius: 4px; padding: 2px 5px; margin-inline: -5px; box-shadow: inset 0 -2px var(--accent) }
 .reason { display: block; color: var(--accent); font-weight: 500; margin-top: 4px; font-size: var(--meta) }
 .former[data-match="true"] { color: var(--accent); font-weight: 500 }
 @media (max-width: 620px) {
@@ -154,10 +161,10 @@ mark { display: inline-block; background: #fff1be; color: #543a03; font-weight: 
 }
 
 .recoveries { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px }
-.recoveries button { background: white; border: 1px solid var(--accent); color: var(--accent); margin: 0 }
+.recoveries button { background: var(--surface); border: 1px solid var(--accent); color: var(--accent); margin: 0 }
 
 .tools { display: flex; align-items: center; gap: 20px }
-.copy { font-size: var(--small); padding: 9px 14px; border: 1px solid #cbdad4; color: var(--accent); background: white; min-width: 110px }
+.copy { font-size: var(--small); padding: 9px 14px; border: 1px solid var(--line); color: var(--accent); background: var(--surface); min-width: 110px }
 .copy-dialog input { width: 100%; margin-top: 15px; padding: 10px; border: 1px solid var(--accent); border-radius: 6px }
 @media (max-width: 620px) {
   .about span { display: none }
