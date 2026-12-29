@@ -129,7 +129,19 @@ export function App() {
           : result.kind === 'empty' ? <div role="status" className="notice">
             {result.hiddenByFilters ? <>
               <h2>No matches with these filters</h2>
-              <button onClick={clearFilters}>Show all {result.hiddenByFilters} matching {result.hiddenByFilters === 1 ? 'company' : 'companies'}</button>
+              {result.recoveries && result.recoveries.length > 0 && <div className="recoveries">
+                {result.recoveries.map(option => <button key={option.remove} onClick={() => {
+                  if (option.remove === 'state') setState('')
+                  else setStatus('')
+                  setPage(0)
+                  field.current?.focus()
+                }}>
+                  Remove {option.value} · {option.count} {option.count === 1 ? 'match' : 'matches'}
+                </button>)}
+              </div>}
+              <button onClick={clearFilters}>{result.hiddenByFilters === 1
+                ? 'Show the matching company'
+                : `Show all ${result.hiddenByFilters} matching companies`}</button>
             </> : <>
               <h2>No companies found</h2>
               <p>Check the spelling, try a shorter name or enter the CIN.</p>

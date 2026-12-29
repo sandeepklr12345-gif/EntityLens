@@ -59,3 +59,28 @@ test('a near CIN requires user selection and respects active filters', () => {
   assert.ok(selected.kind === 'matches')
   assert.deepEqual(selected.companies, [companies[1]])
 })
+
+test('filter recovery counts agree with the results of removing just one filter', () => {
+  const query = 'Manthan Logistics Private Limited'
+  const result = directory.search({ query, state: 'Maharashtra', status: 'Active' })
+  assert.ok(result.kind === 'empty')
+  assert.equal(result.hiddenByFilters, 5)
+  assert.deepEqual(result.recoveries, [
+    { remove: 'state', value: 'Maharashtra', count: 4 },
+    { remove: 'status', value: 'Active', count: 1 },
+  ])
+  for (const option of result.recoveries!) {
+    const recovered = directory.search({ query, state: 'Maharashtra', status: 'Active', [option.remove]: undefined })
+    assert.ok(recovered.kind === 'matches')
+    assert.equal(recovered.companies.length, option.count)
+  }
+})
+
+test('do not suggest a filter change that would still return zero results', () => {
+  const query = 'Manthan Logistics Private Limited'
+  const result = directory.search({ query, state: 'Kerala', status: 'Active' })
+  assert.ok(result.kind === 'empty')
+  assert.deepEqual(result.recoveries, [{ remove: 'state', value: 'Kerala', count: 4 }])
+  const unknown = directory.search({ query: 'zzzzzzz', state: 'Kerala', status: 'Active' })
+  assert.deepEqual(unknown, { kind: 'empty', hiddenByFilters: 0 })
+})

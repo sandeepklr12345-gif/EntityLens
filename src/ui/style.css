@@ -127,3 +127,6 @@ mark { display: inline-block; background: #fff1be; color: #543a03; font-weight: 
 @media (max-width: 620px) {
   .guide { font-size: 13px; padding: 12px; align-items: flex-start; gap: 8px }
 }
+
+.recoveries { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.recoveries button { background: white; border: 1px solid var(--accent); color: var(--accent); margin: 0 }
