@@ -24,7 +24,13 @@ Open the URL printed by Vite. To preview a production build, run `npm run build`
 
 [The page](src/ui/App.tsx) loads the bundled CSV through [the validator](src/data/companies.ts). [The directory](src/search/directory.ts) checks the input, retrieves candidates, applies both filters and returns [a typed response](src/search/contracts.ts). The page shows ten records at a time. It distinguishes invalid input, a genuine miss and results hidden by filters.
 
-The current engine uses substring matching in CSV order. Pass a different engine to `createDirectory(rows, engine)` to change ranking independently of React.
+## How matching works
+
+- **Literal names first.** [The retriever](src/search/retrieve.ts) checks current and historical spellings separately. For example, `Lotusfield Healthcare Pvt Ltd` is a former name on two records, while `Lotusfield Healthcare Private Limited` is the registered name of a third company. An exact spelling takes precedence.
+- **Names with variations.** With no literal hit, the engine expands whole-word legal abbreviations, handles punctuation and splits known pairs of joined words. Try `Manthan Logistcs Pvt Ltd` or `manthanlogistics`. A full legal name favors matching terms in the supplied positions so an extra “India” does not merge distinct names.
+- **Typo tolerance.** [Word prefixes and trigrams](src/search/vocabulary.ts) narrow the vocabulary. Short words can lose all their trigrams after one edit, so a fallback checks words of similar length. [Bounded edit distance](src/search/distance.ts) allows one edit at four to eight characters and two at nine or more, capped at two across a name. Adjacent swaps count as one. Shorter queries rely on literal fragments or prefixes.
+- **Identity.** Every query term must match within the same current or historical name. Results favor fewer edits and current names on ties. Each CIN appears once, even when both names match.
+- **Company numbers.** A complete CIN uses exact lookup. Fragments use substring matching. For a near-complete number with no hit, the page offers one-edit alternatives within the selected filters. Try `U26441RJ1988PLC100138`. The input changes only after you select a suggestion.
 
 ## Run the checks
 
@@ -39,8 +45,8 @@ npm run benchmark
 | --- | --- |
 | `npm test` | Snapshot integrity, parsing, identity, search coverage and index equivalence |
 | `npm run audit:data` | Status counts, names shared across records and current/former name conflicts |
-| `npm run evaluate` | Twenty hand-labelled examples with the reference search |
-| `npm run benchmark` | Local timings for equivalent exact queries by scan and index |
+| `npm run evaluate` | Baseline and indexed results across 20 scenarios, plus generated typo trials |
+| `npm run benchmark` | Exact lookup timings and mixed directory search latency |
 
 ## How to tell companies apart
 
@@ -60,18 +66,21 @@ Keep the company number as the identity. Each index maps a key to a list of reco
 
 The date breaks every remaining tie in this snapshot. It does not guarantee identity in future data. Of 90 historical name entries, 86 are distinct and 29 also appear as current names.
 
-## What the baseline measures
+## Search quality
 
 [The baseline](src/search/baseline.ts) scans company numbers and both name fields in source order, ignoring case and repeated spaces. It applies state and status together. Empty, punctuation-only and over-128-character queries return no candidates. The directory treats a blank query as browsing.
 
 [The scenario set](evaluation/cases.ts) scores **14/20** with this baseline. Exact sets ignore ordering and require all expected identifiers. Ranking cases check the first result or the top five. Repeated identifiers always fail. The six gaps are current-name priority, abbreviations, missing letters, adjacent transpositions, omitted parentheses and a typo in a former name.
 
-For example, searching for **Harbourly Electricals Private Limited** finds two records. The original file lists the former-name match first. The target ranking puts the current name first and keeps the former match visible.
+For example, searching for **Harbourly Electricals Private Limited** finds two records. The original file lists the former-name match first. The indexed search puts the current name first and keeps the former match visible.
 
-The test suite guards the working cases. The evaluation reports outstanding gaps separately. To compare another implementation, pass its search function to [evaluate](evaluation/score.ts) with the same rows and cases. The 20 examples are regression cases, not an estimate of production accuracy.
+The production directory passes **20/20** on the unchanged scenarios. The [evaluation](evaluation/score.ts) also checks 690 name-to-CIN associations with three deterministic edits each. It deletes, swaps or replaces letters near the middle of the first word. All 2,070 trials placed the intended CIN in the first five on this snapshot. Shared names produce repeated query strings with different expected CINs.
+
+These tests measure regression coverage on fictional records. They do not estimate accuracy on real queries or guarantee that the intended record comes first. CI checks every hand-labelled case and requires at least 95% top-five success on the generated trials.
 
 ## Scope and limits
 
 - [The importer](src/data/companies.ts) validates the supplied seven-column, unquoted file. A quoted field triggers an explicit error. Use a general CSV parser before accepting other file formats.
 - [The exact lookup benchmark](scripts/benchmark.ts) uses three warm-up batches and reports the median of nine measured batches per field. Each batch queries every distinct nonempty value once. Build time is separate. This measures local equality lookups only.
-- The scan remains independent of [the indexes](src/data/exactIndex.ts) for comparison. Full ranking and spelling suggestions are future work.
+- The directory benchmark warms up for ten rounds, then measures 100 repetitions of 23 requests. It reports median, p95 and maximum latency in Node.js, excluding CSV parsing and React rendering. The 23 requests include broad searches, filtered lookups, invalid input and a near-miss CIN.
+- Match explanations and highlighting differences between similar companies are planned. The reference scan stays independent of the indexes for comparison.
