@@ -2,12 +2,28 @@
   "name": "entitylens",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "test": "node --test test/*.test.ts",
     "audit:data": "node scripts/audit.ts",
     "evaluate": "node scripts/evaluate.ts",
     "benchmark": "node scripts/benchmark.ts",
-    "check": "npm test && npm run audit:data && npm run evaluate"
+    "check": "npm test && npm run audit:data && npm run evaluate",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@fontsource/geist": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
   }
 }
