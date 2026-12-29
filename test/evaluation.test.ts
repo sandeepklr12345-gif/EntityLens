@@ -3,7 +3,7 @@ import test from 'node:test'
 import { companies } from '../scripts/snapshot.ts'
 import { baseline } from '../src/search/baseline.ts'
 import { scenarios } from '../evaluation/cases.ts'
-import { evaluate } from '../evaluation/score.ts'
+import { evaluate, evaluateDirectory, evaluateTypos } from '../evaluation/score.ts'
 
 test('each scenario has a distinct label and references real, unique identifiers', () => {
   const ids = new Set(companies.map(c => c.cin))
@@ -31,4 +31,15 @@ test('duplicate hits and empty engines cannot satisfy a known company lookup', (
     const results = evaluate(companies, () => hits)
     assert.equal(results.find(r => r.label === 'full CIN')?.pass, false)
   }
+})
+
+test('the production directory satisfies every original hand-labelled example', () => {
+  const failures = evaluateDirectory(companies).filter(result => !result.pass)
+  assert.deepEqual(failures, [])
+})
+
+test('a generated typo retrieves its intended CIN within the first five at least 95% of the time', () => {
+  const { trials, failures } = evaluateTypos(companies)
+  assert.equal(trials, 2070)
+  assert.ok(failures.length / trials <= 0.05, JSON.stringify(failures.slice(0, 5)))
 })
