@@ -71,6 +71,14 @@ export function App() {
     target?.focus()
   }
 
+  const resultTitle = useRef<HTMLHeadingElement>(null)
+  const pages = Math.ceil(count / perPage)
+  function jumpToPage(next: number) {
+    update({ page: next })
+    resultTitle.current?.focus({ preventScroll: true })
+    resultTitle.current?.scrollIntoView({ block: 'start' })
+  }
+
   const start = page * perPage
   const end = Math.min(start + perPage, count)
   function clearFilters(filter?: 'state' | 'status') {
@@ -130,7 +138,7 @@ export function App() {
       </section>
       <section className="wrap results" aria-label="Search results">
         <div className="bar">
-          <h2 aria-live="polite">{count} {count === 1 ? 'company' : 'companies'}</h2>
+          <h2 ref={resultTitle} tabIndex={-1} aria-live="polite">{count} {count === 1 ? 'company' : 'companies'}</h2>
           {(state || status) && <div className="filters" role="group" aria-label="Active filters">
             {state && <button aria-label={`Clear state filter, ${state}`} onClick={() => clearFilters('state')}>
               {state}<Icon name="close" />
@@ -140,7 +148,7 @@ export function App() {
             </button>}
             {state && status && <button className="clear" onClick={() => clearFilters()}>Clear filters</button>}
           </div>}
-          {count > 0 && <nav aria-label="Results pages">
+          {pages > 1 && <nav aria-label="Results pages">
             <span aria-live="polite">{start + 1}–{end} of {count}</span>
             <button aria-label="Previous page" disabled={!page} onClick={() => update({ page: page - 1 })}><Icon name="back" /></button>
             <button aria-label="Next page" disabled={end === count} onClick={() => update({ page: page + 1 })}><Icon name="next" /></button>
@@ -180,6 +188,17 @@ export function App() {
               <button onClick={clearQuery}>Clear search and browse</button>
             </>}
           </div> : <Results result={result} start={start} selected={view.selected} onToggle={toggle} />}
+        {pages > 1 && <nav className="pager" aria-label="Jump to results page">
+          <button disabled={!page} onClick={() => jumpToPage(page - 1)}><Icon name="back" />Previous</button>
+          <label>
+            <span>Page</span>
+            <select aria-label="Page number" value={page} onChange={event => jumpToPage(Number(event.target.value))}>
+              {Array.from({ length: pages }, (_, i) => <option key={i} value={i}>{i + 1}</option>)}
+            </select>
+            of {pages}
+          </label>
+          <button disabled={page + 1 === pages} onClick={() => jumpToPage(page + 1)}>Next<Icon name="next" /></button>
+        </nav>}
       </section>
     </main>
     <Comparison selected={selected} onRemove={removeSelection} view={view} update={update} />

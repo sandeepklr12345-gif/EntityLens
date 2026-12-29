@@ -1,5 +1,5 @@
 .directory .choose { text-align: center; width: 84px; padding-inline: 10px }
-.choose label, .options label { cursor: pointer; display: inline-flex; gap: 8px; align-items: center; min-height: 38px }
+.choose label, .options label { cursor: pointer; display: inline-flex; gap: 8px; align-items: center; min-height: 44px }
 .choose label { justify-content: center; min-width: 44px }
 .choose label span { display: none }
 .choose label:has(:disabled) { color: var(--muted); cursor: default }
@@ -44,6 +44,8 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
 }
 @media (max-width: 840px) {
   .directory td.choose { grid-column: 1/-1; width: auto; text-align: left; padding: 0; margin-bottom: -7px }
+  .choose label { padding-inline: 10px; border-radius: 8px; background: var(--canvas); border: 1px solid var(--line) }
+  .choose label:has(:checked) { color: var(--accent); border-color: var(--accent); background: var(--surface) }
   .choose label span { display: inline; font-size: var(--small); font-weight: 500 }
   .directory tbody [data-selected="true"] { border-color: var(--accent) }
   .picked span:first-child { display: none }

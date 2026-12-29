@@ -61,7 +61,14 @@ export function Results({ result, start, selected, onToggle }: ResultsProps) {
   return <>
     {matches && <DifferenceGuide differences={matches.differences} />}
     <table className="directory" aria-label="Companies">
-      <thead><tr><th>Company / CIN</th><th>State</th><th>Status</th><th>Incorporated</th><th className="capital">Paid-up capital</th><th className="choose">Compare</th></tr></thead>
+      <thead><tr>
+        <th scope="col">Company / CIN</th>
+        <th scope="col">State</th>
+        <th scope="col">Status</th>
+        <th scope="col">Incorporated</th>
+        <th scope="col" className="capital">Paid-up capital</th>
+        <th scope="col" className="choose">Compare</th>
+      </tr></thead>
       <tbody>{result.companies.slice(start, start + perPage).map(c => {
         const reason = matches?.reasons.get(c.cin)
         const fields = matches?.differences.get(c.cin) ?? []
@@ -71,11 +78,11 @@ export function Results({ result, start, selected, onToggle }: ResultsProps) {
           <th scope="row">
             <strong>{c.name}</strong>
             <code>{difference(fields, 'cin', c.cin)}</code>
-            {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly {c.oldName}</span>}
-            {reason && <span className="reason">{explain(reason)}</span>}
+            {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly <span>{c.oldName}</span></span>}
+            {reason && <span className="reason" data-kind={reason.kind}>{explain(reason)}</span>}
           </th>
-          <td>{difference(fields, 'state', c.state)}</td>
-          <td>{difference(fields, 'status', <span className="badge" data-status={c.status}>{c.status}</span>)}</td>
+          <td data-label="State">{difference(fields, 'state', c.state)}</td>
+          <td data-label="Status">{difference(fields, 'status', <span className="badge" data-status={c.status}>{c.status}</span>)}</td>
           <td data-label="Incorporated">{difference(fields, 'incorporated', date.format(new Date(c.incorporated)))}</td>
           <td className="capital" data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
           <td className="choose">

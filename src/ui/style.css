@@ -63,13 +63,25 @@ dialog h2 { font-size: var(--title) }
 .filters svg { width: 15px; height: 15px; color: var(--muted) }
 nav { margin-left: auto; gap: 8px; font-size: var(--small); color: var(--muted); font-variant-numeric: tabular-nums }
 nav span { margin-right: 6px }
-nav button { border: 1px solid var(--line); height: 34px; width: 34px }
+nav button { border: 1px solid var(--line); height: 38px; width: 38px }
+.results h2 { scroll-margin-top: 22px }
+.results h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.pager { justify-content: center; gap: 20px; padding-top: 20px }
+.pager button { width: auto; padding-inline: 12px }
+.pager label { display: flex; align-items: center; gap: 6px }
+.pager label span { margin: 0 }
+.pager select { background: var(--surface); color: var(--ink); font-weight: 600; padding: 0 6px;
+  border: 1px solid var(--control); border-radius: 7px; min-height: 38px }
+.pager select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 table { width: 100%; border-spacing: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-align: left }
 th, td { padding: 15px 20px; font-weight: 400; font-size: var(--small) }
-thead { background: #f5f8f7; color: var(--muted) }
+thead { background: #eff4f1; color: var(--muted) }
+.directory tbody th strong { display: block; text-wrap: pretty }
+.directory td.capital { font-weight: 500 }
 thead th { font-weight: 600; font-size: var(--meta); letter-spacing: .015em; padding-block: 13px }
 td, tbody th { border-top: 1px solid var(--line) }
-tbody tr:hover { background: #f2f8f5 }
+@media (hover: hover) { .directory tbody tr:hover { background: #f0f8f4 } }
+.directory tbody tr:focus-within { background: var(--mint) }
 tbody th { width: 39% }
 td { white-space: nowrap; font-variant-numeric: tabular-nums }
 strong { font-size: var(--body); line-height: 1.35; font-weight: 600; letter-spacing: -.015em }
@@ -108,15 +120,18 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .field { height: 49px }
   .results .bar { padding-block: 18px; min-height: 0; row-gap: 8px }
   .filters { order: 3; width: 100% }
+  .directory { background: transparent; overflow: visible }
   table, tbody, tbody th, td { display: block; border: none; padding: 0; width: auto }
   thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
   tbody tr { background: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 8px;
     border: 1px solid var(--line); padding: 18px; border-radius: var(--radius); margin-bottom: 12px }
   tbody th { grid-column: 1/-1; width: 100%; overflow-wrap: anywhere }
   td:nth-child(2) { white-space: normal }
-  td:nth-child(3) { justify-self: end }
-  td[data-label] { border-top: 1px solid var(--line); padding-top: 10px }
-  td[data-label]::before { display: block; content: attr(data-label); font-size: var(--meta); color: var(--muted) }
+  td:nth-child(3) { text-align: right }
+  .directory .badge { margin-left: auto }
+  td[data-label] { align-self: start }
+  .directory tbody th { border-bottom: 1px solid var(--line); padding-bottom: 12px }
+  td[data-label]::before { display: block; content: attr(data-label); margin-bottom: 3px; font-size: var(--meta); color: var(--muted) }
 }
 @media (max-width: 620px) {
   header .bar { height: 64px }
@@ -134,6 +149,10 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   nav { font-size: var(--meta); gap: 5px }
   nav span { margin: 0 }
   nav button { width: 40px; height: 40px }
+  .pager { gap: 8px; justify-content: space-between; padding-top: 4px }
+  .pager button { padding-inline: 8px; gap: 2px }
+  .pager label span { display: none }
+  .pager label { gap: 4px }
   .bar { gap: 6px }
   dialog h2 { font-size: var(--section) }
   .badge { padding: 4px 7px }
@@ -145,9 +164,10 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .controls > .field { grid-column: 1 / -1 }
   nav { width: 100%; justify-content: end }
   nav span { margin-right: auto }
+  .pager button { padding-inline: 6px }
   tbody tr { grid-template-columns: auto; gap: 6px }
-  td:nth-child(3) { justify-self: start }
-  .directory td.capital { text-align: left }
+  .directory td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: right; flex-wrap: wrap }
+  .directory td[data-label]::before { margin: 0 }
 }
 
 .suggestions button { flex-direction: column; gap: 4px; width: min(100%, 400px); padding: 14px;
@@ -163,8 +183,10 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
 .guide b { font-weight: 600 }
 mark { display: inline-block; background: var(--highlight); color: var(--ink); font-weight: 600;
   border-radius: 4px; padding: 2px 5px; margin-inline: -5px; box-shadow: inset 0 -2px var(--accent) }
-.reason { display: block; color: var(--accent); font-weight: 500; margin-top: 4px; font-size: var(--meta) }
-.former[data-match="true"] { color: var(--accent); font-weight: 500 }
+.reason { display: flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 500; margin-top: 4px; font-size: var(--meta) }
+.reason[data-kind="exact"]::before { content: ''; flex: none; width: 8px; height: 4px; border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px; transform: translateY(-1px) rotate(-45deg) }
+.former[data-match="true"] span { color: var(--accent); font-weight: 500 }
 @media (max-width: 620px) {
   .guide { padding: 12px; align-items: flex-start; gap: 8px }
 }
