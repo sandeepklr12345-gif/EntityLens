@@ -33,11 +33,11 @@ Open the URL printed by Vite. To preview a production build, run `npm run build`
 5. Close the comparison and switch to **Kerala**. Restore the five matching companies by clearing the filters.
 6. Press Escape in the search box to browse the full directory again.
 
-[The page](src/ui/App.tsx) loads the bundled CSV through [the validator](src/data/companies.ts). [The directory](src/search/directory.ts) checks the input, retrieves candidates, applies both filters and returns [a typed response](src/search/contracts.ts). The page shows ten records at a time. It distinguishes invalid input, a genuine miss and results hidden by filters.
+[The page](src/ui/App.tsx) loads the bundled CSV through [the validator](src/data/companies.ts). [The directory](src/search/directory.ts) checks the input, retrieves candidates, applies both filters and returns [a typed response](src/search/contracts.ts). The page shows ten records at a time. Use the page selector below the results to jump to another page. Remove individual filters beside the result count to keep your query and the other filter. It distinguishes invalid input, a genuine miss and results hidden by filters.
 
 ## Compare and share
 
-Select up to two companies, even across different searches or pages. [The comparison](src/ui/comparison.ts) uses the underlying field values before formatting dates and rupee amounts. Each selection uses the full CIN. The last six digits in the selection bar help distinguish namesakes on small screens.
+Select up to two companies, even across different searches or pages. [The comparison](src/ui/comparison.ts) uses the underlying field values before formatting dates and rupee amounts. Each selection uses the full CIN. The selection bar and comparison headings show the last six digits to help distinguish namesakes. The dialog counts differences across six fields. Use **Differences only** to hide shared values.
 
 **Copy link** captures the current query, filters, page and selected companies. Copy from the open dialog to include the comparison and its difference setting. If clipboard access fails, the app shows the address for manual copying. A localhost link requires a server running at the same address on the device opening it.
 
@@ -86,9 +86,9 @@ npm run benchmark
 
 ### Browser coverage
 
-[Playwright tests](browser/directory.test.ts) open the production bundle at six viewport widths from 320 to 1,320 pixels. [The browser fixture](browser/site.ts) maps a test origin under `/EntityLens/` to local assets and fails on unexpected requests, console errors or page exceptions. This catches broken asset paths before deployment. After deployment, a separate job checks the public revision and repeats the browser suite over HTTPS in fresh Chrome contexts. To run it yourself, set `ENTITYLENS_LIVE_URL` to `https://sandeepklr12345-gif.github.io/EntityLens/` and run `npm run test:browser`.
+[Playwright tests](browser/directory.test.ts) open the production bundle at eleven viewport widths from 320 to 1,920 pixels. [The browser fixture](browser/site.ts) maps a test origin under `/EntityLens/` to local assets and fails on unexpected requests, console errors or page exceptions. This catches broken asset paths before deployment. After deployment, a separate job checks the public revision and repeats the browser suite over HTTPS in fresh Chrome contexts. To run it yourself, set `ENTITYLENS_LIVE_URL` to `https://sandeepklr12345-gif.github.io/EntityLens/` and run `npm run test:browser`.
 
-The tests cover keyboard focus, browser history, clipboard failure, duplicate names, comparison links, invalid queries and filter recovery. Axe scans the directory, selected records and comparison on narrow and wide screens. It also checks the manual copy dialog, filter conflict, no results and CIN suggestions. Automated scans cover selected WCAG A and AA rules. Screen-reader behavior and other browsers still need manual checks.
+The tests cover keyboard focus, browser history, clipboard failure, duplicate names, comparison links, reduced motion, page jumps, invalid queries and filter recovery. Axe scans the directory, selected records and comparison on narrow and wide screens. It also checks the manual copy dialog, filter conflict, no results and CIN suggestions. Automated scans cover selected WCAG A and AA rules. Screen-reader behavior and other browsers still need manual checks.
 
 ## How to tell companies apart
 

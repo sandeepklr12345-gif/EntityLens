@@ -29,7 +29,6 @@ export function Comparison({ selected, onRemove, view, update }: Props) {
   const fields = selected.length === 2 ? compareCompanies(selected[0], selected[1]) : []
   const differences = fields.filter(row => row.differs)
   const visible = view.differencesOnly ? differences : fields
-  const single = differences.length === 1
   return <>
     <aside className="tray" aria-label="Comparison selection">
       <div className="wrap bar">
@@ -58,8 +57,8 @@ export function Comparison({ selected, onRemove, view, update }: Props) {
           <h2 id="comparison-title">Compare companies</h2>
           <p id="difference-count" role="status">
             {view.differencesOnly
-              ? `Showing ${differences.length} differing ${single ? 'field' : 'fields'}`
-              : `${differences.length} of ${fields.length} fields ${single ? 'differs' : 'differ'}`}
+              ? `Showing ${differences.length} differing ${differences.length === 1 ? 'field' : 'fields'}`
+              : `${differences.length} of ${fields.length} fields differ`}
           </p>
         </div>
         <button className="dismiss" onClick={close} aria-label="Close comparison">×</button>

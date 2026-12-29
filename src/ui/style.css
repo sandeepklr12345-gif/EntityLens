@@ -15,6 +15,7 @@ button, input, select { font: inherit; color: inherit; border: none; background:
 button, select { cursor: pointer }
 button { justify-content: center; gap: 7px; padding: 6px; border-radius: 7px; font-weight: 500 }
 button:hover:enabled { color: var(--accent); background: var(--mint) }
+.notice:not(.suggestions) > button:hover, dialog > button:hover { background: #065f46; color: var(--surface) }
 button:disabled { color: #a3b3b0; cursor: default }
 button:focus-visible, input[type="checkbox"]:focus-visible, .field:focus-within { outline: 3px solid var(--accent); outline-offset: 2px }
 header .bar { height: 68px }
@@ -211,9 +212,10 @@ mark { display: inline-block; background: var(--highlight); color: var(--ink); f
 .choose label:has(:focus-visible) { border-radius: 8px }
 .copy-dialog input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep labels at full contrast throughout entrances. */
   @keyframes enter {
-    from { opacity: 0; transform: translateY(6px) }
-    to { opacity: 1; transform: translateY(0) }
+    from { transform: translateY(6px) }
+    to { transform: translateY(0) }
   }
   @keyframes confirm {
     from { transform: scale(.92) }
@@ -225,13 +227,13 @@ mark { display: inline-block; background: var(--highlight); color: var(--ink); f
   .tray, dialog[open] { animation: enter 180ms ease-out }
   .copy[data-copied="true"] svg, input[type="checkbox"]:checked { animation: confirm 160ms ease-out }
   button, .field, .choose label {
-    transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out,
+    transition: border-color 160ms ease-out,
       box-shadow 160ms ease-out, transform 160ms ease-out;
   }
-  button:enabled:active { transform: scale(.98) }
   @media (hover: hover) {
-    .copy:hover, .tray .compare-action:hover:enabled, .notice button:hover {
+    .copy:hover:not(:active), .tray .compare-action:hover:enabled:not(:active), .notice button:hover:not(:active) {
       transform: translateY(-1px); box-shadow: 0 3px 8px #10231d12;
     }
   }
+  button:enabled:active { transform: scale(.98) }
 }
