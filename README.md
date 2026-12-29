@@ -18,11 +18,23 @@ Open the URL printed by Vite. To preview a production build, run `npm run build`
 ## Try a search
 
 1. Enter **Manthan Logistics Private Limited**. Five companies share the name.
-2. Select **Telangana** and **Active**. Compare the two company numbers and incorporation dates below.
-3. Switch to **Kerala**. Restore the five matching companies by clearing the filters.
-4. Press Escape in the search box to browse the full directory again.
+2. Select **Telangana** and **Active**. Select both records and choose **Compare**.
+3. Turn on **Differences only**. The two companies have different CINs, incorporation dates, paid-up capital and former names. Their state and status match.
+4. Choose **Copy link** and open the address in another tab. The same two companies and four differences should appear.
+5. Close the comparison and switch to **Kerala**. Restore the five matching companies by clearing the filters.
+6. Press Escape in the search box to browse the full directory again.
 
 [The page](src/ui/App.tsx) loads the bundled CSV through [the validator](src/data/companies.ts). [The directory](src/search/directory.ts) checks the input, retrieves candidates, applies both filters and returns [a typed response](src/search/contracts.ts). The page shows ten records at a time. It distinguishes invalid input, a genuine miss and results hidden by filters.
+
+## Compare and share
+
+Select up to two companies, even across different searches or pages. [The comparison](src/ui/comparison.ts) uses the underlying field values before formatting dates and rupee amounts. Each selection uses the full CIN. The last six digits in the selection bar help distinguish namesakes on small screens.
+
+**Copy link** captures the current query, filters, page and selected companies. Copy from the open dialog to include the comparison and its difference setting. If clipboard access fails, the app shows the address for manual copying. A localhost link requires a server running at the same address on the device opening it.
+
+[Link validation](src/ui/location.ts) drops unknown filters and invalid or duplicate CINs. An out-of-range page opens the last available page. Filter and page changes create browser history entries. Typing updates the current entry so Back skips individual keystrokes.
+
+**Keyboard controls** — Alt+K focuses the search field and selects its text. Tab moves between controls. Space toggles a focused checkbox. Escape closes an open dialog or clears a focused search box.
 
 ## How matching works
 
@@ -53,7 +65,7 @@ npm run benchmark
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Snapshot integrity, parsing, identity, search coverage and index equivalence |
+| `npm test` | Snapshot integrity, parsing, identity, search coverage, index equivalence, URL state and comparison fields |
 | `npm run audit:data` | Status counts, names shared across records and current/former name conflicts |
 | `npm run evaluate` | Baseline and indexed results across 20 scenarios, plus generated typo trials |
 | `npm run benchmark` | Exact lookup timings and mixed directory search latency |
