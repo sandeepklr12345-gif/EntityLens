@@ -1,8 +1,17 @@
 # EntityLens
 
+**[Search the directory](https://sandeepklr12345-gif.github.io/EntityLens/)** · [Compare two namesakes](https://sandeepklr12345-gif.github.io/EntityLens/?q=Manthan+Logistcs+Pvt+Ltd&state=Telangana&status=Active&compare=U16488TG1997PTC100685%2CU98736TG2000PTC157129&view=compare&diff=1) · [Architecture](docs/architecture.md) · [Latest checks](https://github.com/sandeepklr12345-gif/EntityLens/actions/workflows/checks.yml)
+
 **Five companies share the name Manthan Logistics Private Limited. Two are active in Telangana.** A search page that merges those results by name would hide a legal entity.
 
-EntityLens is a company search project for a [snapshot of 600 fictional Indian businesses](data/README.md). The React interface searches current names, former names and CIN fragments. All queries run in the browser against the bundled CSV.
+EntityLens searches [600 fictional Indian companies](data/README.md) by current name, former name or company identification number (CIN). React and TypeScript run the search in the browser. Vite bundles the CSV, local fonts and application code into a static site.
+
+| Try it live | What to look for |
+| --- | --- |
+| [Misspelled company name](https://sandeepklr12345-gif.github.io/EntityLens/?q=Manthan+Logistcs+Pvt+Ltd) | Five namesakes survive a missing letter and abbreviated suffixes. |
+| [Former name](https://sandeepklr12345-gif.github.io/EntityLens/?q=Harbourly+Electricals+Private+Limited) | A current and a former name match the same query. The label explains which is which. |
+| [Mistyped CIN](https://sandeepklr12345-gif.github.io/EntityLens/?q=U26441RJ1988PLC100138) | Confirm a suggestion before opening a different company number. |
+| [Conflicting filters](https://sandeepklr12345-gif.github.io/EntityLens/?q=Manthan+Logistics+Private+Limited&state=Maharashtra&status=Active) | Removing the state restores four matches. Removing the status restores one. |
 
 ## Run locally
 
@@ -77,7 +86,7 @@ npm run benchmark
 
 ### Browser coverage
 
-[Playwright tests](browser/directory.test.ts) open the production bundle at six viewport widths from 320 to 1,320 pixels. [The browser fixture](browser/site.ts) maps a test origin under `/EntityLens/` to local assets and fails on unexpected requests, console errors or page exceptions. This catches broken asset paths before deployment. The hosting provider's redirects and headers still need a live smoke test.
+[Playwright tests](browser/directory.test.ts) open the production bundle at six viewport widths from 320 to 1,320 pixels. [The browser fixture](browser/site.ts) maps a test origin under `/EntityLens/` to local assets and fails on unexpected requests, console errors or page exceptions. This catches broken asset paths before deployment. After deployment, a separate job checks the public revision and repeats the browser suite over HTTPS in fresh Chrome contexts. To run it yourself, set `ENTITYLENS_LIVE_URL` to `https://sandeepklr12345-gif.github.io/EntityLens/` and run `npm run test:browser`.
 
 The tests cover keyboard focus, browser history, clipboard failure, duplicate names, comparison links, invalid queries and filter recovery. Axe scans the directory, selected records and comparison on narrow and wide screens. It also checks the manual copy dialog, filter conflict, no results and CIN suggestions. Automated scans cover selected WCAG A and AA rules. Screen-reader behavior and other browsers still need manual checks.
 
