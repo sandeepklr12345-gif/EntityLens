@@ -43,7 +43,12 @@ export function Comparison({ selected, onRemove, view, update }: Props) {
       </div>
     </aside>
     <dialog ref={dialog} aria-labelledby="comparison-title" className="comparison"
-      onCancel={event => { event.preventDefault(); close() }}>
+      onCancel={event => {
+        // Escape can also come from the nested manual-copy dialog.
+        if (event.target !== event.currentTarget) return
+        event.preventDefault()
+        close()
+      }}>
       <div className="bar">
         <h2 id="comparison-title">Compare companies</h2>
         <button className="dismiss" onClick={close} aria-label="Close comparison">×</button>

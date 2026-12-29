@@ -1,4 +1,4 @@
-import { Component, useRef, useState, type ReactNode } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
 import csv from '../../data/companies.csv?raw'
 import { parseCompanies, statuses, type Status } from '../data/companies.ts'
 import { createDirectory } from '../search/directory.ts'
@@ -52,6 +52,25 @@ export function App() {
   }
   const about = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.code !== 'KeyK' || event.isComposing || document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      field.current?.focus()
+      field.current?.select()
+    }
+    window.addEventListener('keydown', focusSearch)
+    return () => window.removeEventListener('keydown', focusSearch)
+  }, [])
+
+  function removeSelection(cin: string) {
+    toggle(cin)
+    const row = document.getElementById(`choose-${cin}`)
+    const target = row ?? field.current
+    target?.focus()
+  }
+
   const start = page * perPage
   const end = Math.min(start + perPage, count)
   function clearFilters() {
@@ -82,11 +101,12 @@ export function App() {
           <div className="controls" role="search">
             <div className="field query">
               <Icon name="search" />
-              <input ref={field} aria-label="Search companies" autoComplete="off" placeholder="Search by name or CIN"
+              <input ref={field} aria-label="Search companies" aria-keyshortcuts="Alt+k" autoComplete="off" placeholder="Search by name or CIN"
                 value={query} aria-invalid={result.kind === 'invalid'}
                 aria-describedby={result.kind === 'invalid' ? 'hint' : undefined}
                 onChange={e => { update({ query: e.target.value }, true) }}
                 onKeyDown={e => { if (e.key === 'Escape') clearQuery() }} />
+              {!query && <kbd aria-hidden="true">Alt K</kbd>}
               {query && <button aria-label="Clear search" onClick={clearQuery}><Icon name="close" /></button>}
             </div>
             <div className="field">
@@ -152,7 +172,7 @@ export function App() {
           </div> : <Results result={result} start={start} selected={view.selected} onToggle={toggle} />}
       </section>
     </main>
-    <Comparison selected={selected} onRemove={toggle} view={view} update={update} />
+    <Comparison selected={selected} onRemove={removeSelection} view={view} update={update} />
     <footer className="wrap">EntityLens · Fictional company records for demonstration</footer>
   </>
 }

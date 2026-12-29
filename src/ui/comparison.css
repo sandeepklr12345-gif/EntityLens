@@ -66,6 +66,7 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
   .comparison .options .copy { padding: 8px; min-width: 80px }
   .pair { border: 1px solid var(--line) }
   .pair code { font-size: 12px }
+  .pair code b { display: block }
 }
 @media (max-width: 380px) {
   .selection strong { font-size: 11px; max-width: 56px }

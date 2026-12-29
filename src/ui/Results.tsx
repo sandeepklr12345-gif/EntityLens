@@ -80,7 +80,7 @@ export function Results({ result, start, selected, onToggle }: ResultsProps) {
           <td className="capital" data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
           <td className="choose">
             <label title={full ? 'Remove a selection to choose another company' : undefined}>
-              <input type="checkbox" checked={checked} disabled={full}
+              <input id={`choose-${c.cin}`} type="checkbox" checked={checked} disabled={full}
                 aria-label={`Compare ${c.name}, CIN ${c.cin}`}
                 onChange={() => onToggle(c.cin)} />
               <span>{checked ? 'Selected' : 'Compare'}</span>
