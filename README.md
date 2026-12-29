@@ -58,8 +58,10 @@ When both filters hide every result, the page counts how many matches a single c
 
 [GitHub Actions](https://github.com/sandeepklr12345-gif/EntityLens/actions/workflows/checks.yml) runs the checks and audits production dependencies for high and critical advisories on pushes to main and pull requests.
 
+With Google Chrome installed, run the full local verification and benchmark after `npm ci`.
+
 ```sh
-npm run check
+npm run verify
 npm run benchmark
 ```
 
@@ -68,7 +70,16 @@ npm run benchmark
 | `npm test` | Snapshot integrity, parsing, identity, search coverage, index equivalence, URL state and comparison fields |
 | `npm run audit:data` | Status counts, names shared across records and current/former name conflicts |
 | `npm run evaluate` | Baseline and indexed results across 20 scenarios, plus generated typo trials |
-| `npm run benchmark` | Exact lookup timings and mixed directory search latency |
+| `npm run check` | Node tests, data audit, search evaluation, TypeScript checks and a production build |
+| `npm run test:browser` | Chrome tests against the existing production build in `dist` |
+| `npm run verify` | Rebuild and run both the Node and Chrome checks |
+| `npm run benchmark` | Exact lookups, mixed traffic, near-CIN misses, broad names and spelling errors |
+
+### Browser coverage
+
+[Playwright tests](browser/directory.test.ts) open the production bundle at six viewport widths from 320 to 1,320 pixels. [The browser fixture](browser/site.ts) maps a test origin under `/EntityLens/` to local assets and fails on unexpected requests, console errors or page exceptions. This catches broken asset paths before deployment. The hosting provider's redirects and headers still need a live smoke test.
+
+The tests cover keyboard focus, browser history, clipboard failure, duplicate names, comparison links, invalid queries and filter recovery. Axe scans the directory, selected records and comparison on narrow and wide screens. It also checks the manual copy dialog, filter conflict, no results and CIN suggestions. Automated scans cover selected WCAG A and AA rules. Screen-reader behavior and other browsers still need manual checks.
 
 ## How to tell companies apart
 
@@ -99,6 +110,19 @@ For example, searching for **Harbourly Electricals Private Limited** finds two r
 The production directory passes **20/20** on the unchanged scenarios. The [evaluation](evaluation/score.ts) also checks 690 name-to-CIN associations with three deterministic edits each. It deletes, swaps or replaces letters near the middle of the first word. All 2,070 trials placed the intended CIN in the first five on this snapshot. Shared names produce repeated query strings with different expected CINs.
 
 These tests measure regression coverage on fictional records. They do not estimate accuracy on real queries or guarantee that the intended record comes first. CI checks every hand-labelled case and requires at least 95% top-five success on the generated trials.
+
+## Measuring a CIN correction
+
+A near-complete company number can require checking all 600 records. For a single allowed edit, [the matcher](src/search/distance.ts) now scans to the first mismatch, accounts for a replacement, insertion, deletion or adjacent swap, then compares the remaining characters. This avoids allocating distance rows for every candidate. Larger edit budgets still use the bounded matrix algorithm.
+
+[Reference tests](test/distance.test.ts) compare both paths with a full matrix for 14,641 ordered pairs of strings up to four characters long over `abc`, using limits of zero, one and two edits. An ambiguous CIN still requires an explicit choice.
+
+| Local near-CIN benchmark | Median | p95 |
+| --- | ---: | ---: |
+| Before, `53733a7` | 2.75 ms | 4.10 ms |
+| After, `11bde0e` | 0.11 ms | 0.21 ms |
+
+One paired run on Windows with Node 26.13.0 used the four [near-CIN inputs](scripts/benchmark.ts). It alternated which version ran first, warmed up both for 20 rounds and measured 200 rounds each, or 800 searches per version. All four responses matched across versions. These timings exclude rendering and depend on machine load. CI reports timings without enforcing a hardware-specific threshold.
 
 ## Scope and limits
 
