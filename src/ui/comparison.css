@@ -6,21 +6,35 @@
 input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; margin: 0; accent-color: var(--accent) }
 input[type="checkbox"]:disabled { cursor: default }
 .directory [data-selected="true"] { background-color: var(--mint); box-shadow: inset 3px 0 var(--accent) }
-body:has(.tray) { padding-bottom: 96px }
-html:has(.tray) { scroll-padding-bottom: 96px }
+html:has(.tray) { --tray-space: calc(96px + env(safe-area-inset-bottom)); scroll-padding-bottom: var(--tray-space) }
+body:has(.tray) { padding-bottom: var(--tray-space) }
 html:has(dialog[open]) { overflow: hidden }
 .tray { position: fixed; inset: auto 0 0; background: var(--ink); color: var(--surface); z-index: 2;
   padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px #052f2412 }
 .selection { display: flex; align-items: center; gap: 14px; min-width: 0 }
 .selection strong { flex: none }
-.picked { border: 1px solid #698a82; color: var(--surface); padding: 8px 10px; min-width: 0; font-size: var(--small) }
-.picked span:first-child { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 220px }
-.picked code { color: inherit; font-weight: 600; margin: 0 }
-.picked span:last-child { font-size: var(--section); line-height: 1 }
+.picked { border: 1px solid #698a82; color: var(--surface); padding: 8px 10px; min-width: 0; min-height: 44px; font-size: var(--small) }
+.picked .picked-name { max-width: 260px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.picked code { display: flex; align-items: center; gap: 6px; color: inherit; font-weight: 600; margin: 0 }
+.picked code span { font-family: var(--font); color: var(--ink); background: var(--highlight);
+  padding: 1px 5px; border-radius: 4px }
+.picked:hover:enabled { background: #26493e; color: var(--surface) }
+.picked > span:last-child { font-size: var(--section); line-height: 1 }
 .tray .compare-action { background: var(--highlight); color: var(--ink); padding: 11px 22px; font-weight: 600 }
 .tray .compare-action:disabled { background: #305049; color: #b3c8c2 }
 .tray button:focus-visible { outline-color: var(--surface) }
-dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; padding: 26px; border: 0 }
+dialog.comparison { width: min(94%, 880px); max-width: none; max-height: 92dvh; padding: 24px; border: 0 }
+dialog.comparison[open] { display: flex; flex-direction: column }
+.comparison > .bar { flex: none }
+.comparison > .bar:first-child { align-items: flex-start }
+.comparison .dismiss { flex: none }
+#difference-count { font-size: var(--small); margin-top: 4px; font-variant-numeric: tabular-nums }
+.matrix { overflow: auto; min-height: min(160px, 40dvh); border: 1px solid var(--line); border-radius: var(--radius) }
+.matrix:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.pair thead { position: sticky; top: 0; z-index: 1; box-shadow: 0 1px var(--line) }
+.identifier { display: block; color: var(--accent); font-weight: 600; font-size: var(--meta);
+  letter-spacing: normal; font-variant-numeric: tabular-nums; margin-bottom: 4px }
+.different { margin-left: 5px; font-weight: 700; color: var(--accent) }
 .comparison .bar { gap: 8px }
 .comparison .bar button { margin: 0 }
 .comparison .bar .dismiss { font-size: var(--title); line-height: 1; width: 40px; height: 40px;
@@ -28,7 +42,7 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
 .options { margin-block: 14px 18px; font-size: var(--small) }
 .options .copy { background: var(--surface); color: var(--accent); padding: 8px 12px }
 .options .copy:hover { background: var(--mint) }
-.pair { table-layout: fixed }
+.pair { table-layout: fixed; overflow: visible; border: none; border-radius: 0 }
 .pair th, .pair td { padding: 14px 15px; vertical-align: top; text-align: left; white-space: normal; overflow-wrap: anywhere }
 .pair th:first-child { width: 24%; color: var(--muted); font-size: var(--small); font-weight: 500 }
 .pair thead th:not(:first-child) { color: var(--ink); font-size: var(--body); font-weight: 600 }
@@ -48,9 +62,9 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
   .choose label:has(:checked) { color: var(--accent); border-color: var(--accent); background: var(--surface) }
   .choose label span { display: inline; font-size: var(--small); font-weight: 500 }
   .directory tbody [data-selected="true"] { border-color: var(--accent) }
-  .picked span:first-child { display: none }
+  .picked .picked-name { display: none }
   .pair, .pair tbody { display: block; width: 100% }
-  .pair thead { display: block; position: static; width: auto; height: auto; clip-path: none }
+  .pair thead { display: block; width: auto; height: auto; clip-path: none }
   .pair tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0;
     margin: 0; border: 0; border-radius: 0; gap: 0; align-items: stretch }
   .pair tbody tr { border-top: 1px solid var(--line) }
@@ -67,12 +81,23 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
   dialog.comparison { padding: 15px }
   .comparison .options { font-size: var(--meta); margin-block: 8px 14px }
   .comparison .options .copy { padding: 8px; min-width: 80px }
-  .pair { border: 1px solid var(--line) }
+  .pair thead th:first-child { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden }
+  .pair tr th:first-child { font-size: var(--meta) }
+  .pair td, .pair th, .pair td:last-child { padding-inline: 8px }
+  .pair thead th:not(:first-child) { line-height: 1.35 }
+  .identifier { line-height: 1.35 }
+  .picked code span { display: none }
   .pair code b { display: block }
 }
 @media (max-width: 380px) {
   .selection strong { max-width: 56px }
+  .comparison .bar .dismiss { width: 34px; height: 34px }
   .picked { padding-inline: 5px }
   .tray .compare-action { padding-inline: 9px }
   .comparison .options label { gap: 5px }
+}
+@media (max-height: 550px) {
+  dialog.comparison { padding: 12px }
+  .comparison .options { margin-block: 4px }
+  .pair thead { position: static }
 }
