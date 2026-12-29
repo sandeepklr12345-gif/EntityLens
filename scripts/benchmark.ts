@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
 import { companies } from './snapshot.ts'
+import { createDirectory } from '../src/search/directory.ts'
+import { scenarios } from '../evaluation/cases.ts'
 import { buildExactIndex } from '../src/data/exactIndex.ts'
 
 const start = performance.now()
@@ -31,3 +33,28 @@ for (const field of ['cin', 'name', 'oldName'] as const) {
   assert.equal(indexed.hits, scan.hits)
   console.log(field, { queries: queries.length, scan, indexed })
 }
+
+// Time the same calls the page uses, excluding React rendering and CSV parsing.
+const requests = [
+  ...scenarios.map(scenario => scenario.request),
+  { query: 'U26441RJ1988PLC100138' }, // near miss, invokes the suggestions path
+  { query: 'Private' }, // broad query
+  { query: 'Manthan Logistcs Pvt Ltd' },
+]
+const begin = performance.now()
+const directory = createDirectory(companies)
+const buildMs = performance.now() - begin
+const samples: number[] = []
+for (let round = 0; round < 110; round++) {
+  for (const request of requests) {
+    const t = performance.now()
+    directory.search(request)
+    if (round >= 10) samples.push(performance.now() - t)
+  }
+}
+samples.sort((a, b) => a - b)
+const percentile = (p: number) => samples[Math.ceil(samples.length * p) - 1].toFixed(3)
+console.log('Directory search', {
+  buildMs: buildMs.toFixed(3), requests: samples.length,
+  p50Ms: percentile(0.50), p95Ms: percentile(0.95), maxMs: percentile(1),
+})
