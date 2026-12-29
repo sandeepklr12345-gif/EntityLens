@@ -1,5 +1,5 @@
 import type { Company } from '../src/data/companies.ts'
-import type { Search } from '../src/search/baseline.ts'
+import type { Search } from '../src/search/contracts.ts'
 import { scenarios } from './cases.ts'
 
 export function evaluate(rows: readonly Company[], search: Search) {

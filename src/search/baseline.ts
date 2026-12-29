@@ -1,9 +1,4 @@
-import type { Company, Status } from '../data/companies.ts'
-
-export type SearchRequest = Readonly<{ query: string; state?: string; status?: Status }>
-export type Search = (rows: readonly Company[], request: SearchRequest) => readonly Company[]
-
-export const maxQueryLength = 128
+import { maxQueryLength, type Search } from './contracts.ts'
 
 // Fixed comparison point for later search engines. No index, fuzzy logic or ranking.
 // Return candidates in CSV order and keep each matching company exactly once.

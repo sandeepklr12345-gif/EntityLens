@@ -1,4 +1,4 @@
-import type { SearchRequest } from '../src/search/baseline.ts'
+import type { SearchRequest } from '../src/search/contracts.ts'
 
 export type Scenario = {
   label: string
