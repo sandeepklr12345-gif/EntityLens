@@ -5,7 +5,8 @@ import { createDirectory } from '../search/directory.ts'
 import mark from './mark.svg'
 import { useView } from './useView.ts'
 import { CopyLink } from './CopyLink.tsx'
-import { perPage } from './location.ts'
+import { Comparison } from './Comparison.tsx'
+import { perPage, toggleCompany } from './location.ts'
 import { Results } from './Results.tsx'
 import { Skyline } from './Skyline.tsx'
 
@@ -38,12 +39,17 @@ function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 export function App() {
-  const [{ directory, ids }] = useState(() => {
+  const [{ directory, ids, byCin }] = useState(() => {
     const rows = parseCompanies(csv)
-    return { directory: createDirectory(rows), ids: new Set(rows.map(c => c.cin)) }
+    const byCin = new Map(rows.map(c => [c.cin, c]))
+    return { directory: createDirectory(rows), ids: new Set(byCin.keys()), byCin }
   })
   const { view, update, result, count } = useView(directory, ids)
   const { query, state, status, page } = view
+  const selected = view.selected.map(id => byCin.get(id)!)
+  function toggle(cin: string) {
+    update({ selected: toggleCompany(view.selected, cin) }, true)
+  }
   const about = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const start = page * perPage
@@ -143,9 +149,10 @@ export function App() {
               <p>Check the spelling, try a shorter name or enter the CIN.</p>
               <button onClick={clearQuery}>Clear search</button>
             </>}
-          </div> : <Results result={result} start={start} />}
+          </div> : <Results result={result} start={start} selected={view.selected} onToggle={toggle} />}
       </section>
     </main>
+    <Comparison selected={selected} onRemove={toggle} view={view} update={update} />
     <footer className="wrap">EntityLens · Fictional company records for demonstration</footer>
   </>
 }

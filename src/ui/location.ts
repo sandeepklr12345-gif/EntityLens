@@ -10,6 +10,7 @@ export type View = {
   page: number
   selected: string[]
   comparing: boolean
+  differencesOnly: boolean
 }
 
 // URLs count from one. Components and array offsets count from zero.
@@ -19,6 +20,7 @@ export function parseView(search: string, states: readonly string[], available: 
   const state = params.get('state') ?? ''
   const ids = (params.get('compare') ?? '').split(',')
   const selected = [...new Set(ids)].filter(cin => available.has(cin)).slice(0, 2)
+  const comparing = selected.length === 2 && params.get('view') === 'compare'
   return {
     // Preserve the invalid-input state without passing an unbounded payload to the UI.
     query: (params.get('q') ?? '').slice(0, maxQueryLength + 1),
@@ -26,7 +28,8 @@ export function parseView(search: string, states: readonly string[], available: 
     status: statuses.find(s => s === params.get('status')) ?? '',
     page: Number.isSafeInteger(page) && page > 0 ? page - 1 : 0,
     selected,
-    comparing: selected.length === 2 && params.get('view') === 'compare',
+    comparing,
+    differencesOnly: comparing && params.get('diff') === '1',
   }
 }
 
@@ -37,7 +40,10 @@ export function viewSearch(view: View): string {
   if (view.status) params.set('status', view.status)
   if (view.page > 0) params.set('page', String(view.page + 1))
   if (view.selected.length) params.set('compare', view.selected.join(','))
-  if (view.comparing && view.selected.length === 2) params.set('view', 'compare')
+  if (view.comparing && view.selected.length === 2) {
+    params.set('view', 'compare')
+    if (view.differencesOnly) params.set('diff', '1')
+  }
   return params.size ? '?' + params.toString() : ''
 }
 

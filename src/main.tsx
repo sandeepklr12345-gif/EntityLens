@@ -6,6 +6,7 @@ import '@fontsource/geist/latin-600.css'
 import '@fontsource/geist/latin-700.css'
 import { App, ErrorBoundary } from './ui/App.tsx'
 import './ui/style.css'
+import './ui/comparison.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

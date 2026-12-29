@@ -50,7 +50,7 @@ td { white-space: nowrap; font-variant-numeric: tabular-nums }
 strong { font-size: 15px; font-weight: 600; letter-spacing: -.015em }
 code, .former { display: block; font-size: 13px; color: var(--muted); margin-top: 4px }
 code { font-family: 'SFMono-Regular', Consolas, monospace; letter-spacing: .015em }
-td:last-child, thead th:last-child { text-align: right }
+.directory .capital { text-align: right }
 .badge { width: fit-content; padding: 4px 10px; gap: 7px; font-size: 12px; font-weight: 500;
   border-radius: 20px; background: #e3f6ed; color: #006143 }
 .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
@@ -108,7 +108,7 @@ footer { font-size: 13px; color: var(--muted); padding-block: 25px }
   nav span { display: none }
   tbody tr { grid-template-columns: auto; gap: 6px }
   td:nth-child(3) { justify-self: start }
-  td:last-child { text-align: left }
+  .directory td.capital { text-align: left }
 }
 
 .suggestions button { flex-direction: column; gap: 2px; max-width: 100% }

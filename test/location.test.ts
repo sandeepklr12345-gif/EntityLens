@@ -9,7 +9,7 @@ const parse = (search: string) => parseView(search, ['West Bengal'], known)
 
 test('deep links preserve punctuation, filters, page and company order', () => {
   const view = { query: 'Foods & Co. + #1', state: 'West Bengal', status: 'Under Liquidation' as const,
-    page: 2, selected: [b, a], comparing: true }
+    page: 2, selected: [b, a], comparing: true, differencesOnly: true }
   const encoded = viewSearch(view)
   assert.match(encoded, /page=3/)
   assert.deepEqual(parse(encoded), view)
@@ -21,6 +21,7 @@ test('reject unknown filters and remove invalid or duplicate comparison IDs', ()
   const partial = parse(`?compare=${a},${a},missing&view=compare`)
   assert.deepEqual(partial.selected, [a])
   assert.equal(partial.comparing, false)
+  assert.equal(parse('?view=compare&diff=1').differencesOnly, false)
   assert.deepEqual(parse(`?compare=${a},${b},${c}`).selected, [a, b])
   assert.equal(parse('?q=' + 'x'.repeat(4000)).query.length, 129)
 })

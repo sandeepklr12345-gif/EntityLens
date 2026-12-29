@@ -1,0 +1,75 @@
+.directory .choose { text-align: center; width: 84px; padding-inline: 10px }
+.choose label, .options label { cursor: pointer; display: inline-flex; gap: 8px; align-items: center; min-height: 38px }
+.choose label { justify-content: center; min-width: 44px }
+.choose label span { display: none }
+.choose label:has(:disabled) { color: var(--muted); cursor: default }
+input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; margin: 0; accent-color: var(--accent) }
+input[type="checkbox"]:disabled { cursor: default }
+.directory [data-selected="true"] { background-color: var(--mint); box-shadow: inset 3px 0 var(--accent) }
+body:has(.tray) { padding-bottom: 96px }
+html:has(.tray) { scroll-padding-bottom: 96px }
+html:has(dialog[open]) { overflow: hidden }
+.tray { position: fixed; inset: auto 0 0; background: var(--ink); color: white; z-index: 2;
+  padding: 14px 0 calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px #052f2412 }
+.selection { display: flex; align-items: center; gap: 14px; min-width: 0 }
+.selection strong { flex: none }
+.picked { border: 1px solid #698a82; color: white; padding: 8px 10px; min-width: 0; font-size: 13px }
+.picked span:first-child { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 220px }
+.picked code { color: inherit; font-weight: 600; margin: 0 }
+.picked span:last-child { font-size: 21px; line-height: 1 }
+.tray .compare-action { background: #acedd4; color: var(--ink); padding: 11px 22px; font-weight: 600 }
+.tray .compare-action:disabled { background: #305049; color: #b3c8c2 }
+.tray button:focus-visible { outline-color: white }
+dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; padding: 26px; border: 0 }
+.comparison .bar { gap: 8px }
+.comparison .bar button { margin: 0 }
+.comparison .bar .dismiss { font-size: 26px; line-height: 1; width: 40px; height: 40px;
+  background: #f1f6f4; color: var(--ink); padding: 0 }
+.options { margin-block: 14px 18px; font-size: 14px }
+.options .copy { background: white; color: var(--accent); padding: 8px 12px }
+.options .copy:hover { background: var(--mint) }
+.pair { table-layout: fixed }
+.pair th, .pair td { padding: 14px 15px; vertical-align: top; text-align: left; white-space: normal; overflow-wrap: anywhere }
+.pair th:first-child { width: 24%; color: var(--muted); font-size: 13px; font-weight: 500 }
+.pair thead th:not(:first-child) { color: var(--ink); font-size: 16px; font-weight: 600 }
+.pair td + td, .pair th + th + th { border-left: 1px solid var(--line) }
+.pair code { color: var(--ink); margin: 0 }
+.pair [data-differs="true"] td { background: #eef9f5; font-weight: 500 }
+.pair [data-differs="true"] th { color: var(--accent); box-shadow: inset 3px 0 var(--accent) }
+@media (min-width: 841px) and (max-width: 1090px) {
+  .directory th, .directory td { padding-inline: 9px }
+  .directory tbody th { width: auto }
+}
+@media (max-width: 840px) {
+  .directory td.choose { grid-column: 1/-1; width: auto; text-align: left; padding: 0; margin-bottom: -7px }
+  .choose label span { display: inline; font-size: 13px; font-weight: 500 }
+  .directory tbody [data-selected="true"] { border-color: var(--accent) }
+  .picked span:first-child { display: none }
+  .pair, .pair tbody { display: block; width: 100% }
+  .pair thead { display: block; position: static; width: auto; height: auto; clip-path: none }
+  .pair tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0;
+    margin: 0; border: 0; border-radius: 0; gap: 0; align-items: stretch }
+  .pair tbody tr { border-top: 1px solid var(--line) }
+  .pair tr th:first-child { grid-column: 1/-1; width: auto; padding: 10px 12px 4px; text-align: left }
+  .pair td, .pair th, .pair td:last-child { display: block; padding: 9px 12px; font-size: 14px; text-align: left; justify-self: stretch }
+  .pair thead th:not(:first-child) { font-size: 14px }
+}
+@media (max-width: 620px) {
+  .selection, .tray .wrap { gap: 8px }
+  .selection strong { font-size: 12px }
+  .selection:has(button + button) strong { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .picked { padding: 10px 7px; gap: 4px }
+  .picked code { font-size: 12px }
+  .tray .compare-action { padding: 10px 12px; font-size: 14px }
+  dialog.comparison { padding: 15px }
+  .comparison .options { font-size: 13px; margin-block: 8px 14px }
+  .comparison .options .copy { padding: 8px; min-width: 80px }
+  .pair { border: 1px solid var(--line) }
+  .pair code { font-size: 12px }
+}
+@media (max-width: 380px) {
+  .selection strong { font-size: 11px; max-width: 56px }
+  .picked { padding-inline: 5px }
+  .tray .compare-action { padding-inline: 9px }
+  .comparison .options label { gap: 5px }
+}

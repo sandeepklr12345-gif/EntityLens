@@ -49,16 +49,25 @@ function difference(fields: readonly DifferenceField[], field: DifferenceField, 
     : value
 }
 
-export function Results({ result, start }: { result: Listings; start: number }) {
+type ResultsProps = {
+  result: Listings
+  start: number
+  selected: readonly string[]
+  onToggle: (cin: string) => void
+}
+
+export function Results({ result, start, selected, onToggle }: ResultsProps) {
   const matches = result.kind === 'matches' ? result : undefined
   return <>
     {matches && <DifferenceGuide differences={matches.differences} />}
-    <table aria-label="Companies">
-      <thead><tr><th>Company / CIN</th><th>State</th><th>Status</th><th>Incorporated</th><th>Paid-up capital</th></tr></thead>
+    <table className="directory" aria-label="Companies">
+      <thead><tr><th>Company / CIN</th><th>State</th><th>Status</th><th>Incorporated</th><th className="capital">Paid-up capital</th><th className="choose">Compare</th></tr></thead>
       <tbody>{result.companies.slice(start, start + perPage).map(c => {
         const reason = matches?.reasons.get(c.cin)
         const fields = matches?.differences.get(c.cin) ?? []
-        return <tr key={c.cin}>
+        const checked = selected.includes(c.cin)
+        const full = !checked && selected.length >= 2
+        return <tr key={c.cin} data-selected={checked}>
           <th scope="row">
             <strong>{c.name}</strong>
             {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly {c.oldName}</span>}
@@ -68,7 +77,15 @@ export function Results({ result, start }: { result: Listings; start: number }) 
           <td>{difference(fields, 'state', c.state)}</td>
           <td>{difference(fields, 'status', <span className="badge" data-status={c.status}>{c.status}</span>)}</td>
           <td data-label="Incorporated">{difference(fields, 'incorporated', date.format(new Date(c.incorporated)))}</td>
-          <td data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
+          <td className="capital" data-label="Paid-up capital">₹{capital.format(c.paidUpCapitalInr)}</td>
+          <td className="choose">
+            <label title={full ? 'Remove a selection to choose another company' : undefined}>
+              <input type="checkbox" checked={checked} disabled={full}
+                aria-label={`Compare ${c.name}, CIN ${c.cin}`}
+                onChange={() => onToggle(c.cin)} />
+              <span>{checked ? 'Selected' : 'Compare'}</span>
+            </label>
+          </td>
         </tr>
       })}</tbody>
     </table>
