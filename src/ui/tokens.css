@@ -5,4 +5,14 @@
   --mint: #edf8f3;
   --line: #dce5e2;
   --radius: 12px;
+  --columns: 12;
+  --gutter: 16px;
+  --edge: clamp(24px, 5vw, 64px);
+  --grid: repeat(var(--columns), minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  :root { --columns: 8; --gutter: 12px; --edge: 24px }
+}
+@media (max-width: 620px) {
+  :root { --columns: 4; --gutter: 10px; --edge: 16px }
 }

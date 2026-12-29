@@ -38,7 +38,8 @@ dialog.comparison { width: min(94%, 820px); max-width: none; max-height: 92dvh; 
 .pair [data-differs="true"] th { color: var(--accent); box-shadow: inset 3px 0 var(--accent) }
 @media (min-width: 841px) and (max-width: 1090px) {
   .directory th, .directory td { padding-inline: 9px }
-  .directory tbody th { width: auto }
+  .directory tbody th { width: auto; overflow-wrap: anywhere }
+  .directory td:nth-child(2) { white-space: normal }
 }
 @media (max-width: 840px) {
   .directory td.choose { grid-column: 1/-1; width: auto; text-align: left; padding: 0; margin-bottom: -7px }
