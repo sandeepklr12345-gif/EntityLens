@@ -65,7 +65,7 @@ export async function audit(page: Page, label: string) {
 
 export async function checkLayout(page: Page) {
   const overflow = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('html, dialog[open], .directory, .tray, .pair, .directory tr'))
+    Array.from(document.querySelectorAll('html, header .bar, .controls, .results .bar, dialog[open], .directory, .tray, .tray .bar, .pair, .directory tr'))
       .filter(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)
       .map(el => el.tagName + '.' + el.className))
   assert.deepEqual(overflow, [])

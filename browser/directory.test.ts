@@ -9,7 +9,7 @@ after(async () => { await browser?.close() })
 
 const name = 'Manthan Logistics Private Limited'
 
-for (const width of [320, 390, 768, 841, 1024, 1320]) {
+for (const width of [320, 375, 390, 430, 768, 841, 1024, 1280, 1320, 1440, 1920]) {
   test(`browse and compare namesakes at ${width}px`, async t => {
     const page = await openSite(t, browser, width)
     const scan = width === 320 || width === 1320
