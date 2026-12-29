@@ -4,6 +4,14 @@
   --accent: #006354;
   --mint: #edf8f3;
   --line: #dce5e2;
+  --font: Geist, system-ui, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, monospace;
+  --meta: .75rem;
+  --small: .875rem;
+  --body: 1rem;
+  --section: 1.25rem;
+  --title: 1.5rem;
+  --headline: clamp(2.5rem, 3.5vw, 3rem);
   --radius: 12px;
   --columns: 12;
   --gutter: 16px;
@@ -14,5 +22,5 @@
   :root { --columns: 8; --gutter: 12px; --edge: 24px }
 }
 @media (max-width: 620px) {
-  :root { --columns: 4; --gutter: 10px; --edge: 16px }
+  :root { --headline: 2rem; --columns: 4; --gutter: 10px; --edge: 16px }
 }
