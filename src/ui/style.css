@@ -44,7 +44,7 @@ h1 { font-size: var(--headline); font-weight: 600; letter-spacing: -.045em; line
   .query kbd { display: none }
 }
 .query > svg { height: 21px; width: 21px }
-.query button { margin-right: 10px; min-width: 34px; height: 34px }
+.query button { margin-right: 6px; min-width: 40px; height: 40px; border-radius: 50% }
 .query button svg { position: static }
 .query:has([aria-invalid="true"]) { border-color: var(--error); outline-color: var(--error) }
 input::placeholder { color: var(--muted) }
@@ -53,7 +53,14 @@ input::placeholder { color: var(--muted) }
 .results .bar { min-height: 76px; flex-wrap: wrap }
 h2 { font-size: var(--section); font-weight: 600; letter-spacing: -.025em; line-height: 1.25 }
 dialog h2 { font-size: var(--title) }
-.clear { color: var(--accent); margin-right: auto; font-size: var(--small) }
+.field[data-active="true"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent) }
+.field[data-active="true"] svg { color: var(--accent) }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.filters button { font-size: var(--small); color: var(--accent); min-height: 34px }
+.filters button:not(.clear) { background: var(--surface); border: 1px solid #afcfc2; border-radius: 18px;
+  gap: 6px; padding: 5px 10px; color: var(--ink); font-size: var(--meta) }
+.filters button:not(.clear):hover { background: var(--mint); border-color: var(--accent) }
+.filters svg { width: 15px; height: 15px; color: var(--muted) }
 nav { margin-left: auto; gap: 8px; font-size: var(--small); color: var(--muted); font-variant-numeric: tabular-nums }
 nav span { margin-right: 6px }
 nav button { border: 1px solid var(--line); height: 34px; width: 34px }
@@ -77,7 +84,7 @@ code { font-family: var(--mono); font-variant-numeric: tabular-nums; line-height
 [data-status="Amalgamated"] { background: #ecedfe; color: #494c99 }
 .notice, dialog { padding: 40px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink) }
 .notice { text-align: center }
-.notice[role="alert"] { color: var(--error) }
+.notice[role="alert"] { color: var(--error); border-color: #e5bbb1; padding: 20px }
 dialog { width: min(90%, 440px) }
 dialog::backdrop { background: #072f2966 }
 .notice p, dialog p { margin-top: 10px; color: var(--muted) }
@@ -100,7 +107,7 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .intro { padding-bottom: 20px }
   .field { height: 49px }
   .results .bar { padding-block: 18px; min-height: 0; row-gap: 8px }
-  .results .clear { order: 3; width: 100%; justify-content: start; padding: 0 }
+  .filters { order: 3; width: 100% }
   table, tbody, tbody th, td { display: block; border: none; padding: 0; width: auto }
   thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
   tbody tr { background: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 8px;
@@ -143,8 +150,10 @@ footer { font-size: var(--small); color: var(--muted); padding-block: 25px }
   .directory td.capital { text-align: left }
 }
 
-.suggestions button { flex-direction: column; gap: 2px; max-width: 100% }
-.suggestions code { color: inherit; overflow-wrap: anywhere }
+.suggestions button { flex-direction: column; gap: 4px; width: min(100%, 400px); padding: 14px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--control); overflow-wrap: anywhere }
+.suggestions button span { color: var(--muted); font-size: var(--small) }
+.suggestions button code { color: var(--accent); font-size: var(--small); margin: 0 }
 .suggestions button:focus-visible { outline-offset: 3px }
 
 .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }

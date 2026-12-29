@@ -73,8 +73,8 @@ export function App() {
 
   const start = page * perPage
   const end = Math.min(start + perPage, count)
-  function clearFilters() {
-    update({ state: '', status: '' })
+  function clearFilters(filter?: 'state' | 'status') {
+    update(filter === 'state' ? { state: '' } : filter === 'status' ? { status: '' } : { state: '', status: '' })
     field.current?.focus()
   }
   function clearQuery() {
@@ -103,22 +103,22 @@ export function App() {
           <div className="controls" role="search">
             <div className="field query">
               <Icon name="search" />
-              <input ref={field} aria-label="Search companies" aria-keyshortcuts="Alt+k" autoComplete="off" placeholder="Search by name or CIN"
+              <input ref={field} aria-label="Search companies" aria-keyshortcuts="Alt+k" autoComplete="off" spellCheck={false} enterKeyHint="search" placeholder="Search by name or CIN"
                 value={query} aria-invalid={result.kind === 'invalid'}
                 aria-describedby={result.kind === 'invalid' ? 'hint' : undefined}
                 onChange={e => { update({ query: e.target.value }, true) }}
-                onKeyDown={e => { if (e.key === 'Escape') clearQuery() }} />
-              {!query && <kbd aria-hidden="true">Alt K</kbd>}
-              {query && <button aria-label="Clear search" onClick={clearQuery}><Icon name="close" /></button>}
+                onKeyDown={e => { if (!e.nativeEvent.isComposing && e.key === 'Escape') clearQuery() }} />
+              {!query && <kbd aria-hidden="true">Alt + K</kbd>}
+              {query && <button aria-label="Clear search" title="Clear search (Esc)" onClick={clearQuery}><Icon name="close" /></button>}
             </div>
-            <div className="field">
+            <div className="field" data-active={Boolean(state)}>
               <Icon name="state" />
               <select aria-label="State" value={state} onChange={e => { update({ state: e.target.value }) }}>
                 <option value="">All states</option>
                 {directory.states.map(s => <option key={s}>{s}</option>)}
               </select><Icon name="down" />
             </div>
-            <div className="field">
+            <div className="field" data-active={Boolean(status)}>
               <Icon name="status" />
               <select aria-label="Status" value={status} onChange={e => { update({ status: e.target.value as Status | '' }) }}>
                 <option value="">All statuses</option>
@@ -131,7 +131,15 @@ export function App() {
       <section className="wrap results" aria-label="Search results">
         <div className="bar">
           <h2 aria-live="polite">{count} {count === 1 ? 'company' : 'companies'}</h2>
-          {(state || status) && <button className="clear" onClick={clearFilters}>Clear filters</button>}
+          {(state || status) && <div className="filters" role="group" aria-label="Active filters">
+            {state && <button aria-label={`Clear state filter, ${state}`} onClick={() => clearFilters('state')}>
+              {state}<Icon name="close" />
+            </button>}
+            {status && <button aria-label={`Clear status filter, ${status}`} onClick={() => clearFilters('status')}>
+              {status}<Icon name="close" />
+            </button>}
+            {state && status && <button className="clear" onClick={() => clearFilters()}>Clear filters</button>}
+          </div>}
           {count > 0 && <nav aria-label="Results pages">
             <span aria-live="polite">{start + 1}–{end} of {count}</span>
             <button aria-label="Previous page" disabled={!page} onClick={() => update({ page: page - 1 })}><Icon name="back" /></button>
@@ -141,7 +149,7 @@ export function App() {
         {result.kind === 'invalid' ? <div className="notice" id="hint" role="alert">{result.message}</div>
           : result.kind === 'suggestions' ? <div className="notice suggestions">
             <h2 role="status">No exact CIN match</h2>
-            <p>Check the number before selecting a similar CIN.</p>
+            <p>Check the company name and CIN before choosing a suggestion.</p>
             {result.suggestions.map(company =>
               <button key={company.cin} onClick={() => {
                 update({ query: company.cin })
@@ -149,27 +157,27 @@ export function App() {
               }}>
                 <strong>{company.name}</strong>
                 <code>{company.cin}</code>
+                <span>{company.state} &middot; {company.status}</span>
               </button>
             )}
           </div>
           : result.kind === 'empty' ? <div role="status" className="notice">
             {result.hiddenByFilters ? <>
               <h2>No matches with these filters</h2>
+              <p>These filters hide {result.hiddenByFilters === 1 ? 'one company' : `${result.hiddenByFilters} companies`}
+                {query.trim() ? ' matching your search.' : ' in the directory.'}</p>
               {result.recoveries && result.recoveries.length > 0 && <div className="recoveries">
-                {result.recoveries.map(option => <button key={option.remove} onClick={() => {
-                  update(option.remove === 'state' ? { state: '' } : { status: '' })
-                  field.current?.focus()
-                }}>
+                {result.recoveries.map(option => <button key={option.remove} onClick={() => clearFilters(option.remove)}>
                   Remove {option.value} · {option.count} {option.count === 1 ? 'match' : 'matches'}
                 </button>)}
               </div>}
-              <button onClick={clearFilters}>{result.hiddenByFilters === 1
+              <button onClick={() => clearFilters()}>{result.hiddenByFilters === 1
                 ? 'Show the matching company'
                 : `Show all ${result.hiddenByFilters} matching companies`}</button>
             </> : <>
               <h2>No companies found</h2>
               <p>Check the spelling, try a shorter name or enter the CIN.</p>
-              <button onClick={clearQuery}>Clear search</button>
+              <button onClick={clearQuery}>Clear search and browse</button>
             </>}
           </div> : <Results result={result} start={start} selected={view.selected} onToggle={toggle} />}
       </section>
