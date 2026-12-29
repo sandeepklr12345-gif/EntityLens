@@ -9,12 +9,20 @@ declare global {
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 
-// Exercise the production assets under a subpath, independent of ports or DNS.
-export const base = 'https://example.test/EntityLens/'
+// Default to local assets. The release job reuses these flows on the public site
+// in a fresh Chrome context without intercepting or mocking network requests.
+const live = process.env.ENTITYLENS_LIVE_URL
+export const base = live || 'https://example.test/EntityLens/'
+if (live) {
+  const url = new URL(live)
+  assert.equal(url.protocol, 'https:')
+  assert.equal(url.origin + url.pathname, live)
+  assert.ok(live.endsWith('/'), 'Expected a Pages directory URL')
+}
 
 export async function openSite(t: TestContext, browser: Browser, width: number) {
   const page = await browser.newPage({ viewport: { width, height: 850 } })
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(live ? 20000 : 6000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -24,7 +32,7 @@ export async function openSite(t: TestContext, browser: Browser, width: number) 
     await page.close()
     assert.deepEqual(errors, [])
   })
-  await page.route('**/*', async route => {
+  if (!live) await page.route('**/*', async route => {
     const url = new URL(route.request().url())
     url.search = ''
     const file = url.href === base ? 'index.html' : url.href.slice(base.length)
@@ -34,7 +42,9 @@ export async function openSite(t: TestContext, browser: Browser, width: number) 
     }
     await route.fulfill({ path: 'dist/' + file })
   })
-  await page.goto(base)
+  const response = await page.goto(base)
+  assert.equal(response?.status(), 200)
+  assert.equal(page.url(), base)
   await page.getByRole('heading', { name: '600 companies' }).waitFor()
   await page.evaluate(() => document.fonts.ready.then(() => true))
   return page
