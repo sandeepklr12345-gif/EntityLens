@@ -70,8 +70,8 @@ export function Results({ result, start, selected, onToggle }: ResultsProps) {
         return <tr key={c.cin} data-selected={checked}>
           <th scope="row">
             <strong>{c.name}</strong>
-            {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly {c.oldName}</span>}
             <code>{difference(fields, 'cin', c.cin)}</code>
+            {c.oldName && <span className="former" data-match={reason?.source === 'oldName'}>Formerly {c.oldName}</span>}
             {reason && <span className="reason">{explain(reason)}</span>}
           </th>
           <td>{difference(fields, 'state', c.state)}</td>

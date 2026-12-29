@@ -83,7 +83,7 @@ export function App() {
   }
   return <>
     <header><div className="wrap bar">
-      <div className="brand"><img alt="" width="34" height="34" src={mark} />EntityLens</div>
+      <div className="brand"><img alt="" width="34" height="34" src={mark} />EntityLens<span className="demo">Demo data</span></div>
       <div className="tools"><button className="about" aria-label="About the data" onClick={() => about.current?.showModal()}><Icon name="info" /><span>About the data</span></button><CopyLink /></div>
     </div></header>
     <dialog ref={about} aria-labelledby="about-title">
@@ -95,9 +95,11 @@ export function App() {
     <main>
       <section className="hero" aria-labelledby="title">
         <div className="wrap hero-inner">
-          <Skyline />
-          <h1 id="title">Company search</h1>
-          <p>Find a company by its current name, former name or CIN.</p>
+          <div className="intro">
+            <h1 id="title">Company search</h1>
+            <p>Search by current name, former name or CIN.</p>
+            <Skyline />
+          </div>
           <div className="controls" role="search">
             <div className="field query">
               <Icon name="search" />

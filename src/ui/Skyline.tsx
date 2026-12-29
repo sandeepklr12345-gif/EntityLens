@@ -6,12 +6,13 @@ const towers = [
   [86, 144, 70, 0], [219, 115, 74, 0], [328, 147, 62, 0], [435, 128, 51, 1],
 ]
 export function Skyline() {
-  return <svg className="sky" viewBox="0 0 600 196" fill="none" aria-hidden="true">
+  return <svg className="sky" viewBox="0 0 600 196" preserveAspectRatio="xMaxYMax meet" fill="none" aria-hidden="true">
     <g stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
+      <path d="M0 195.5H600" />
       {towers.map(([x, y, width, vertical]) => {
         const height = 205 - y
         const side = Math.round(width * 0.5)
-        return <g key={x} transform={`translate(${x} ${y})`}>
+        return <g key={x} opacity={y < 100 ? 0.5 : 0.85} transform={`translate(${x} ${y})`}>
           <path fill="#e4f4ed" d={`M0 0l${width} -12 0 ${height + 12}H0Z`} />
           <path fill="#c4e5da" d={`M${width} -12l${side} 10v${height + 2}h-${side}Z`} />
           <g transform={`skewY(${-Math.atan(12 / width) * 180 / Math.PI})`}>
