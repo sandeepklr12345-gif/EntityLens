@@ -10,7 +10,10 @@
     "audit:data": "node scripts/audit.ts",
     "evaluate": "node scripts/evaluate.ts",
     "benchmark": "node scripts/benchmark.ts",
-    "check": "npm test && npm run audit:data && npm run evaluate",
+    "check": "npm test && npm run audit:data && npm run evaluate && npm run build",
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
