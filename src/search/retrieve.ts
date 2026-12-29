@@ -16,8 +16,13 @@ function unique(records: readonly Company[]): Company[] {
 export function buildRetriever(rows: readonly Company[]) {
   const exact = buildExactIndex(rows)
   const postings = new Map<string, Entry[]>()
+  const joinedPairs = new Map<string, string[]>()
   function index(company: Company, name: string, former: boolean) {
     const entry = { company, words: nameTokens(name), former }
+    for (let i = 1; i < entry.words.length; i++) {
+      const pair = entry.words.slice(i - 1, i + 1)
+      joinedPairs.set(pair.join(''), pair)
+    }
     for (const word of new Set(entry.words)) {
       if (!postings.has(word)) postings.set(word, [])
       postings.get(word)!.push(entry)
@@ -35,7 +40,8 @@ export function buildRetriever(rows: readonly Company[]) {
     const literal = [...exact('name', term), ...exact('oldName', term)]
     if (literal.length) return unique(literal)
 
-    const tokens = nameTokens(term)
+    const tokens = nameTokens(term).flatMap(word =>
+      postings.has(word) ? [word] : joinedPairs.get(word) ?? [word])
     if (!tokens.length) return []
     const options = tokens.map(resolve)
     if (options.some(words => !words.size)) return []
@@ -55,11 +61,13 @@ export function buildRetriever(rows: readonly Company[]) {
       const edits = options.reduce((total, choices) =>
         total + Math.min(...entry.words.map(word => choices.get(word) ?? Infinity)), 0)
       if (edits > 2) continue
+      // A full legal name with a typo should not pull in a longer "India"
+      // or "Private" variant if the supplied terms already align one-to-one.
       const full = entry.words.length === tokens.length &&
-        tokens.every((token, i) => token === entry.words[i])
+        options.every((choices, i) => choices.has(entry.words[i]))
       hits.push({ entry, edits, full })
     }
-    const hasFullName = hits.some(hit => hit.full)
+    const hasFullName = tokens.at(-1) === 'limited' && hits.some(hit => hit.full)
     const ordered = hits.filter(hit => !hasFullName || hit.full)
       .sort((a, b) => a.edits - b.edits || Number(a.entry.former) - Number(b.entry.former))
     return unique(ordered.map(hit => hit.entry.company))

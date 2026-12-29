@@ -46,3 +46,13 @@ test('a typo in a CIN can only give a suggestion, never an automatic replacement
   }
   assert.deepEqual(suggest('U26441RJ1988PLC100999'), [])
 })
+
+test('lost spaces and spelling errors preserve the intended legal variant', () => {
+  const five = find('Manthan Logistics Private Limited')
+  const ids = (rows: ReturnType<typeof find>) => rows.map(c => c.cin).sort()
+  assert.deepEqual(ids(find('manthanlogistics')), ids(find('Manthan Logistics')))
+  assert.deepEqual(ids(find('Manthan Logistcs Pvt Ltd')), ids(five))
+  assert.deepEqual(ids(find('Manthan LogisticsPrivate Limited')), ids(five))
+  assert.deepEqual(ids(find('Bluepek Infra India Limited')), ['U26441RJ1988PLC100137'])
+  assert.equal(find('Manthan Logistcs').length, 7)
+})
