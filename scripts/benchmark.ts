@@ -44,17 +44,29 @@ const requests = [
 const begin = performance.now()
 const directory = createDirectory(companies)
 const buildMs = performance.now() - begin
-const samples: number[] = []
-for (let round = 0; round < 110; round++) {
-  for (const request of requests) {
-    const t = performance.now()
-    directory.search(request)
-    if (round >= 10) samples.push(performance.now() - t)
+console.log('Directory build (one run, ms)', buildMs.toFixed(3))
+
+function timeSearch(label: string, cases: typeof requests) {
+  const samples: number[] = []
+  for (let round = 0; round < 110; round++) {
+    for (const request of cases) {
+      const t = performance.now()
+      directory.search(request)
+      if (round >= 10) samples.push(performance.now() - t)
+    }
   }
+  samples.sort((a, b) => a - b)
+  const percentile = (p: number) => samples[Math.ceil(samples.length * p) - 1].toFixed(3)
+  console.log(label, {
+    requests: samples.length,
+    p50Ms: percentile(0.50), p95Ms: percentile(0.95), maxMs: percentile(1),
+  })
 }
-samples.sort((a, b) => a - b)
-const percentile = (p: number) => samples[Math.ceil(samples.length * p) - 1].toFixed(3)
-console.log('Directory search', {
-  buildMs: buildMs.toFixed(3), requests: samples.length,
-  p50Ms: percentile(0.50), p95Ms: percentile(0.95), maxMs: percentile(1),
-})
+
+timeSearch('Mixed directory search', requests)
+// Report expensive paths separately so fast exact hits cannot hide slow misses.
+timeSearch('Near CIN', ['U26441RJ1988PLC100138', 'U26441RJ1988PL100137',
+  'U26441RJ1988PLLC100137', 'U26441RJ1988PLC100173'].map(query => ({ query })))
+timeSearch('Broad name', [{ query: 'Private' }, { query: 'limited' }])
+timeSearch('Misspelled name', [{ query: 'Bluepaek Infra India Limited' },
+  { query: 'Manthan Logistcs Pvt Ltd' }, { query: 'Harbourly Electrcals Private Limited' }])
