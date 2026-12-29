@@ -4,14 +4,9 @@ import { maxQueryLength } from './contracts.ts'
 import { editDistance } from './distance.ts'
 import { identifier, literalName, nameTokens } from './normalize.ts'
 import { buildVocabulary } from './vocabulary.ts'
+import { rankName, orderedUnique, type RankedMatch } from './ranking.ts'
 
 type Entry = { company: Company; words: string[]; former: boolean }
-
-function unique(records: readonly Company[]): Company[] {
-  const byNumber = new Map<string, Company>()
-  for (const c of records) byNumber.set(c.cin, c)
-  return [...byNumber.values()]
-}
 
 export function buildRetriever(rows: readonly Company[]) {
   const exact = buildExactIndex(rows)
@@ -34,11 +29,16 @@ export function buildRetriever(rows: readonly Company[]) {
   }
   const resolve = buildVocabulary(postings.keys())
 
-  function names(term: string): Company[] {
+  function names(term: string): RankedMatch[] {
     // Literal spelling takes priority over abbreviation expansion. For example,
     // a registered "Private Limited" and a historical "Pvt Ltd" can coexist.
-    const literal = [...exact('name', term), ...exact('oldName', term)]
-    if (literal.length) return unique(literal)
+    const literal: RankedMatch[] = []
+    for (const source of ['name', 'oldName'] as const) {
+      for (const company of exact(source, term)) {
+        literal.push({ company, source, kind: 'exact', edits: 0, extraWords: 0 })
+      }
+    }
+    if (literal.length) return orderedUnique(literal)
 
     const tokens = nameTokens(term).flatMap(word =>
       postings.has(word) ? [word] : joinedPairs.get(word) ?? [word])
@@ -56,29 +56,29 @@ export function buildRetriever(rows: readonly Company[]) {
       for (const entry of postings.get(word)!) candidates.add(entry)
     }
 
-    const hits: { entry: Entry; edits: number; full: boolean }[] = []
+    const hits: RankedMatch[] = []
     for (const entry of candidates) {
-      const edits = options.reduce((total, choices) =>
-        total + Math.min(...entry.words.map(word => choices.get(word) ?? Infinity)), 0)
-      if (edits > 2) continue
-      // A full legal name with a typo should not pull in a longer "India"
-      // or "Private" variant if the supplied terms already align one-to-one.
-      const full = entry.words.length === tokens.length &&
-        options.every((choices, i) => choices.has(entry.words[i]))
-      hits.push({ entry, edits, full })
+      const hit = rankName(entry, tokens, options)
+      if (hit) hits.push(hit)
     }
-    const hasFullName = tokens.at(-1) === 'limited' && hits.some(hit => hit.full)
-    const ordered = hits.filter(hit => !hasFullName || hit.full)
-      .sort((a, b) => a.edits - b.edits || Number(a.entry.former) - Number(b.entry.former))
-    return unique(ordered.map(hit => hit.entry.company))
+    // Avoid adding a longer legal variant to a query for a specific full name.
+    const aligned = hits.filter(hit => hit.aligned)
+    return orderedUnique(tokens.at(-1) === 'limited' && aligned.length ? aligned : hits)
   }
 
-  function find(query: string): readonly Company[] {
+  function matches(query: string): RankedMatch[] {
     if (query.length > maxQueryLength) return []
     const cin = identifier(query)
     if (!cin) return names(literalName(query))
-    if (cin.length >= 21) return exact('cin', cin)
-    return rows.filter(row => row.cin.includes(cin))
+    const complete = cin.length >= 21
+    const records = complete ? exact('cin', cin) : rows.filter(row => row.cin.includes(cin))
+    return orderedUnique(records.map(company => ({
+      company, source: 'cin', kind: complete ? 'exact' : 'fragment', edits: 0, extraWords: 0,
+    })))
+  }
+
+  function find(query: string): readonly Company[] {
+    return matches(query).map(hit => hit.company)
   }
 
   // Never silently substitute one legal identifier for another. Call only
@@ -90,5 +90,5 @@ export function buildRetriever(rows: readonly Company[]) {
     return rows.filter(c => editDistance(cin, c.cin, 1) === 1)
   }
 
-  return { find, suggest }
+  return { find, matches, suggest }
 }
