@@ -47,3 +47,45 @@ test('shared historical names have explanations without false current-name colli
   assert.equal(result.differences.size, 0)
   for (const c of result.companies) assert.equal(result.reasons.get(c.cin)?.source, 'oldName')
 })
+
+test('every current and former overlap keeps all owners and explains their order', () => {
+  const current = new Set(companies.map(c => c.name))
+  const overlaps = new Set(companies.map(c => c.oldName).filter(name => name && current.has(name)))
+  assert.equal(overlaps.size, 29)
+  for (const name of overlaps) {
+    assert.ok(name)
+    const result = directory.search({ query: name })
+    assert.ok(result.kind === 'matches')
+    const owners = companies.filter(c => c.name === name)
+    const former = companies.filter(c => c.oldName === name && c.name !== name)
+    for (const [expected, actual, source] of [
+      [owners, result.companies.slice(0, owners.length), 'name'],
+      [former, result.companies.slice(owners.length), 'oldName'],
+    ] as const) {
+      assert.deepEqual(actual.map(c => c.cin).sort(), expected.map(c => c.cin).sort(), name)
+      for (const { cin } of actual) {
+        assert.deepEqual(result.reasons.get(cin), { source, kind: 'exact', edits: 0 })
+      }
+    }
+  }
+})
+
+test('the highlighted values separate every pair of registered namesakes', () => {
+  let shared = 0
+  for (const query of new Set(companies.map(c => c.name))) {
+    const group = companies.filter(c => c.name === query)
+    if (group.length < 2) continue
+    shared++
+    const result = directory.search({ query })
+    assert.ok(result.kind === 'matches')
+    for (const company of group) {
+      const fields = result.differences.get(company.cin)
+      assert.ok(fields?.length, company.cin)
+      for (const other of group) {
+        if (other.cin === company.cin) continue
+        assert.ok(fields.some(field => company[field] !== other[field]), company.cin)
+      }
+    }
+  }
+  assert.equal(shared, 132)
+})
