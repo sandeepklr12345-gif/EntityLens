@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 import type { SearchResponse } from '../search/contracts.ts'
 import type { DifferenceField, Differences } from '../search/distinguish.ts'
+import { perPage } from './location.ts'
 import type { MatchReason } from '../search/ranking.ts'
 
 const date = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 })
 const capital = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
-export const perPage = 10
 
 type Listings = Extract<SearchResponse, { kind: 'matches' | 'browse' }>
 

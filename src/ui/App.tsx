@@ -1,9 +1,12 @@
-import { Component, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, useRef, useState, type ReactNode } from 'react'
 import csv from '../../data/companies.csv?raw'
 import { parseCompanies, statuses, type Status } from '../data/companies.ts'
 import { createDirectory } from '../search/directory.ts'
 import mark from './mark.svg'
-import { Results, perPage } from './Results.tsx'
+import { useView } from './useView.ts'
+import { CopyLink } from './CopyLink.tsx'
+import { perPage } from './location.ts'
+import { Results } from './Results.tsx'
 import { Skyline } from './Skyline.tsx'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }> {
@@ -35,32 +38,28 @@ function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 export function App() {
-  const [directory] = useState(() => createDirectory(parseCompanies(csv)))
-  const [query, setQuery] = useState('')
-  const [state, setState] = useState('')
-  const [status, setStatus] = useState<Status | ''>('')
-  const [page, setPage] = useState(0)
+  const [{ directory, ids }] = useState(() => {
+    const rows = parseCompanies(csv)
+    return { directory: createDirectory(rows), ids: new Set(rows.map(c => c.cin)) }
+  })
+  const { view, update, result, count } = useView(directory, ids)
+  const { query, state, status, page } = view
   const about = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
-  const result = useMemo(() => directory.search({ query, state, status: status || undefined }),
-    [directory, query, state, status])
-  const hits = 'companies' in result ? result.companies : []
   const start = page * perPage
-  const end = Math.min(start + perPage, hits.length)
+  const end = Math.min(start + perPage, count)
   function clearFilters() {
-    setState('')
-    setStatus('')
-    setPage(0)
+    update({ state: '', status: '' })
+    field.current?.focus()
   }
   function clearQuery() {
-    setQuery('')
-    setPage(0)
+    update({ query: '' })
     field.current?.focus()
   }
   return <>
     <header><div className="wrap bar">
       <div className="brand"><img alt="" width="34" height="34" src={mark} />EntityLens</div>
-      <button className="about" onClick={() => about.current?.showModal()}><Icon name="info" />About the data</button>
+      <div className="tools"><button className="about" aria-label="About the data" onClick={() => about.current?.showModal()}><Icon name="info" /><span>About the data</span></button><CopyLink /></div>
     </div></header>
     <dialog ref={about} aria-labelledby="about-title">
       <h2 id="about-title">About the data</h2>
@@ -80,20 +79,20 @@ export function App() {
               <input ref={field} aria-label="Search companies" autoComplete="off" placeholder="Search by name or CIN"
                 value={query} aria-invalid={result.kind === 'invalid'}
                 aria-describedby={result.kind === 'invalid' ? 'hint' : undefined}
-                onChange={e => { setQuery(e.target.value); setPage(0) }}
+                onChange={e => { update({ query: e.target.value }, true) }}
                 onKeyDown={e => { if (e.key === 'Escape') clearQuery() }} />
               {query && <button aria-label="Clear search" onClick={clearQuery}><Icon name="close" /></button>}
             </div>
             <div className="field">
               <Icon name="state" />
-              <select aria-label="State" value={state} onChange={e => { setState(e.target.value); setPage(0) }}>
+              <select aria-label="State" value={state} onChange={e => { update({ state: e.target.value }) }}>
                 <option value="">All states</option>
                 {directory.states.map(s => <option key={s}>{s}</option>)}
               </select><Icon name="down" />
             </div>
             <div className="field">
               <Icon name="status" />
-              <select aria-label="Status" value={status} onChange={e => { setStatus(e.target.value as Status | ''); setPage(0) }}>
+              <select aria-label="Status" value={status} onChange={e => { update({ status: e.target.value as Status | '' }) }}>
                 <option value="">All statuses</option>
                 {statuses.map(s => <option key={s}>{s}</option>)}
               </select><Icon name="down" />
@@ -103,12 +102,12 @@ export function App() {
       </section>
       <section className="wrap results" aria-label="Search results">
         <div className="bar">
-          <h2 aria-live="polite">{hits.length} {hits.length === 1 ? 'company' : 'companies'}</h2>
+          <h2 aria-live="polite">{count} {count === 1 ? 'company' : 'companies'}</h2>
           {(state || status) && <button className="clear" onClick={clearFilters}>Clear filters</button>}
-          {hits.length > 0 && <nav aria-label="Results pages">
-            <span aria-live="polite">{start + 1}–{end} of {hits.length}</span>
-            <button aria-label="Previous page" disabled={!page} onClick={() => setPage(page - 1)}><Icon name="back" /></button>
-            <button aria-label="Next page" disabled={end === hits.length} onClick={() => setPage(page + 1)}><Icon name="next" /></button>
+          {count > 0 && <nav aria-label="Results pages">
+            <span aria-live="polite">{start + 1}–{end} of {count}</span>
+            <button aria-label="Previous page" disabled={!page} onClick={() => update({ page: page - 1 })}><Icon name="back" /></button>
+            <button aria-label="Next page" disabled={end === count} onClick={() => update({ page: page + 1 })}><Icon name="next" /></button>
           </nav>}
         </div>
         {result.kind === 'invalid' ? <div className="notice" id="hint" role="alert">{result.message}</div>
@@ -117,8 +116,7 @@ export function App() {
             <p>Check the number before selecting a similar CIN.</p>
             {result.suggestions.map(company =>
               <button key={company.cin} onClick={() => {
-                setQuery(company.cin)
-                setPage(0)
+                update({ query: company.cin })
                 field.current?.focus()
               }}>
                 <strong>{company.name}</strong>
@@ -131,9 +129,7 @@ export function App() {
               <h2>No matches with these filters</h2>
               {result.recoveries && result.recoveries.length > 0 && <div className="recoveries">
                 {result.recoveries.map(option => <button key={option.remove} onClick={() => {
-                  if (option.remove === 'state') setState('')
-                  else setStatus('')
-                  setPage(0)
+                  update(option.remove === 'state' ? { state: '' } : { status: '' })
                   field.current?.focus()
                 }}>
                   Remove {option.value} · {option.count} {option.count === 1 ? 'match' : 'matches'}
