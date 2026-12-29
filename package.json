@@ -5,6 +5,8 @@
   "engines": { "node": ">=22.18.0" },
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "audit:data": "node scripts/audit.ts"
+    "audit:data": "node scripts/audit.ts",
+    "evaluate": "node scripts/evaluate.ts",
+    "check": "npm test && npm run audit:data && npm run evaluate"
   }
 }
