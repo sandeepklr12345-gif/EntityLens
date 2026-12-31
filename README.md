@@ -6,6 +6,8 @@
 
 EntityLens searches [600 fictional Indian companies](data/README.md) by current name, former name or company identification number (CIN). React and TypeScript run the search in the browser. Vite bundles the CSV, local fonts and application code into a static site.
 
+<img src="https://raw.githubusercontent.com/sandeepklr12345-gif/sandeepklr12345-gif/58e17ee3f0b63732ab9feb02069dbad16c84ff58/metro/routes/desk.svg" width="100%" alt="" />
+
 | Try it live | What to look for |
 | --- | --- |
 | [Misspelled company name](https://sandeepklr12345-gif.github.io/EntityLens/?q=Manthan+Logistcs+Pvt+Ltd) | Five namesakes survive a missing letter and abbreviated suffixes. |
